@@ -38,6 +38,7 @@ yarn-error.log*
 
 # supabase migrations are applied directly to the project, not tracked in git
 /supabase/migrations/
+/supabase
 
 # typescript
 *.tsbuildinfo
