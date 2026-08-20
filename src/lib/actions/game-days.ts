@@ -1,0 +1,44 @@
+"use server";
+
+import { z } from "zod";
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+
+const gameDaySchema = z.object({
+  season_id: z.string().uuid(),
+  date: z.string().min(1),
+  venue: z.string().optional().nullable(),
+  start_time: z.string().optional().nullable(),
+  end_time: z.string().optional().nullable(),
+  notes: z.string().optional().nullable(),
+});
+
+export async function createGameDay(formData: FormData) {
+  const parsed = gameDaySchema.parse(Object.fromEntries(formData));
+  const supabase = await createClient();
+
+  const { data, error } = await supabase.from("game_days").insert(parsed).select("id").single();
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/admin/jornadas");
+  return data.id as string;
+}
+
+export async function updateGameDay(gameDayId: string, formData: FormData) {
+  const parsed = gameDaySchema.partial().parse(Object.fromEntries(formData));
+  const supabase = await createClient();
+
+  const { error } = await supabase.from("game_days").update(parsed).eq("id", gameDayId);
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/admin/jornadas");
+  revalidatePath(`/admin/jornadas/${gameDayId}`);
+}
+
+export async function deleteGameDay(gameDayId: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("game_days").delete().eq("id", gameDayId);
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/admin/jornadas");
+}

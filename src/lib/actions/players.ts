@@ -1,0 +1,93 @@
+"use server";
+
+import { z } from "zod";
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+
+const playerSchema = z.object({
+  full_name: z.string().min(1),
+  nickname: z.string().optional().nullable(),
+  photo_url: z.string().url().optional().nullable().or(z.literal("")),
+  position: z.enum(["GK", "DEF", "MID", "FWD"]).optional().nullable(),
+  birth_date: z.string().optional().nullable(),
+  is_external: z.coerce.boolean().default(false),
+});
+
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+
+// Si se subió un archivo nuevo, lo sube al bucket "player-photos" y devuelve su URL pública.
+// Si no, conserva la foto que ya tenía el jugador (o null si nunca tuvo).
+async function resolvePhotoUrl(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  formData: FormData
+): Promise<string | null> {
+  const file = formData.get("photo");
+  const existingUrl = String(formData.get("existing_photo_url") ?? "");
+
+  if (file instanceof File && file.size > 0) {
+    if (!file.type.startsWith("image/")) {
+      throw new Error("La foto debe ser una imagen.");
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      throw new Error("La imagen no puede superar los 5MB.");
+    }
+
+    const extension = file.name.split(".").pop() || "jpg";
+    const path = `${crypto.randomUUID()}.${extension}`;
+    const { error } = await supabase.storage.from("player-photos").upload(path, file, {
+      upsert: true,
+      contentType: file.type,
+    });
+    if (error) throw new Error(error.message);
+
+    return supabase.storage.from("player-photos").getPublicUrl(path).data.publicUrl;
+  }
+
+  return existingUrl || null;
+}
+
+export async function createPlayer(formData: FormData) {
+  const supabase = await createClient();
+  const photo_url = await resolvePhotoUrl(supabase, formData);
+  const parsed = playerSchema.parse({ ...Object.fromEntries(formData), photo_url });
+
+  const { error } = await supabase.from("players").insert(parsed);
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/admin/jugadores");
+  revalidatePath("/jugadores");
+}
+
+export async function updatePlayer(playerId: string, formData: FormData) {
+  const supabase = await createClient();
+  const photo_url = await resolvePhotoUrl(supabase, formData);
+  const parsed = playerSchema.partial().parse({ ...Object.fromEntries(formData), photo_url });
+
+  const { error } = await supabase.from("players").update(parsed).eq("id", playerId);
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/admin/jugadores");
+  revalidatePath(`/admin/jugadores/${playerId}`);
+  revalidatePath("/jugadores");
+}
+
+export async function deletePlayer(playerId: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("players").delete().eq("id", playerId);
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/admin/jugadores");
+  revalidatePath("/jugadores");
+}
+
+// Vincula un jugador existente a un usuario ya creado en Supabase Auth (invite/dashboard).
+// El jugador conserva su identidad (players.id) aunque más adelante tenga su propio login.
+export async function linkPlayerToUser(playerId: string, userId: string) {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .upsert({ id: userId, player_id: playerId, role: "player" }, { onConflict: "id" });
+  if (error) throw new Error(error.message);
+
+  revalidatePath(`/admin/jugadores/${playerId}`);
+}

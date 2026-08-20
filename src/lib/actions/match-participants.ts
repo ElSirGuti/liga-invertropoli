@@ -1,0 +1,191 @@
+"use server";
+
+import { z } from "zod";
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+
+const addParticipantSchema = z.object({
+  match_id: z.string().uuid(),
+  team_id: z.string().uuid(),
+  player_id: z.string().uuid(),
+  role: z.enum(["starter", "substitute"]).default("starter"),
+  is_goalkeeper: z.coerce.boolean().default(false),
+});
+
+// Arma la alineación inicial (titulares + banco) de un partido.
+// team_id es el equipo con el que juega ESTE partido, no necesariamente su equipo de temporada
+// (puede ser un jugador prestado del rival o un invitado externo sin equipo de temporada).
+export async function addParticipant(formData: FormData) {
+  const parsed = addParticipantSchema.parse(Object.fromEntries(formData));
+  const supabase = await createClient();
+
+  const { error } = await supabase.from("match_participants").insert(parsed);
+  if (error) throw new Error(error.message);
+
+  revalidatePath(`/admin/partidos/${parsed.match_id}`);
+}
+
+const lineupSchema = z.object({
+  match_id: z.string().uuid(),
+  season_id: z.string().uuid(),
+  team_id: z.string().uuid(),
+  goalkeeper_id: z.string().uuid().optional().nullable(),
+});
+
+// Creador de alineación: da de alta titulares Y suplentes (banco) de una sola vez desde
+// la plantilla de temporada — no todos juegan todas las semanas, así que un jugador puede
+// quedar registrado en el banco sin haber entrado (entered_minute queda null hasta que
+// substitutePlayer lo marque como ingresado).
+export async function addLineup(formData: FormData) {
+  const parsed = lineupSchema.parse({
+    match_id: formData.get("match_id"),
+    season_id: formData.get("season_id"),
+    team_id: formData.get("team_id"),
+    goalkeeper_id: formData.get("goalkeeper_id") || null,
+  });
+  const starterIds = new Set(formData.getAll("starter_ids").map(String).filter(Boolean));
+  const substituteIds = new Set(formData.getAll("substitute_ids").map(String).filter(Boolean));
+  if (starterIds.size === 0 && substituteIds.size === 0) {
+    throw new Error("Marcá al menos un jugador como titular o suplente.");
+  }
+
+  const supabase = await createClient();
+
+  // Si el capitán por defecto de la temporada está en esta alineación, queda de capitán
+  // del partido automáticamente. Si no juega, el admin elige otro desde el panel del partido.
+  const { data: seasonCaptain } = await supabase
+    .from("team_season_players")
+    .select("player_id")
+    .eq("season_id", parsed.season_id)
+    .eq("team_id", parsed.team_id)
+    .eq("is_captain", true)
+    .maybeSingle();
+
+  const rows = [
+    ...[...starterIds].map((player_id) => ({
+      match_id: parsed.match_id,
+      team_id: parsed.team_id,
+      player_id,
+      role: "starter" as const,
+      is_goalkeeper: player_id === parsed.goalkeeper_id,
+      is_captain: player_id === seasonCaptain?.player_id,
+    })),
+    ...[...substituteIds].map((player_id) => ({
+      match_id: parsed.match_id,
+      team_id: parsed.team_id,
+      player_id,
+      role: "substitute" as const,
+      is_goalkeeper: false,
+      is_captain: player_id === seasonCaptain?.player_id,
+    })),
+  ];
+
+  const { error } = await supabase.from("match_participants").insert(rows);
+  if (error) throw new Error(error.message);
+
+  revalidatePath(`/admin/partidos/${parsed.match_id}`);
+}
+
+// Capitán de ESTE partido: por defecto es el capitán de temporada si juega, pero si no
+// entra en la alineación (o simplemente el admin quiere cambiarlo) se puede designar a
+// cualquier otro participante activo del mismo equipo en el partido.
+export async function setMatchCaptain(matchId: string, teamId: string, playerId: string) {
+  const supabase = await createClient();
+
+  const { error: clearError } = await supabase
+    .from("match_participants")
+    .update({ is_captain: false })
+    .eq("match_id", matchId)
+    .eq("team_id", teamId)
+    .eq("is_captain", true);
+  if (clearError) throw new Error(clearError.message);
+
+  const { error } = await supabase
+    .from("match_participants")
+    .update({ is_captain: true })
+    .eq("match_id", matchId)
+    .eq("player_id", playerId);
+  if (error) throw new Error(error.message);
+
+  revalidatePath(`/admin/partidos/${matchId}`);
+}
+
+export async function removeParticipant(participantId: string, matchId: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("match_participants").delete().eq("id", participantId);
+  if (error) throw new Error(error.message);
+
+  revalidatePath(`/admin/partidos/${matchId}`);
+}
+
+const substituteSchema = z.object({
+  match_id: z.string().uuid(),
+  team_id: z.string().uuid(),
+  player_out_id: z.string().uuid(),
+  player_in_id: z.string().uuid(),
+  minute: z.coerce.number().int().min(0),
+  // El arquero es fijo por partido salvo sustitución explícita: si se está reemplazando
+  // al arquero, marcar true para que el que entra herede el rol.
+  is_goalkeeper: z.coerce.boolean().default(false),
+});
+
+// Cierra la participación del jugador que sale (exited_minute) y crea la fila del que entra.
+// Si el que entra es el nuevo arquero, is_goalkeeper=true — el índice único parcial en la DB
+// garantiza que no quede más de un arquero "activo" por equipo y partido.
+export async function substitutePlayer(formData: FormData) {
+  const parsed = substituteSchema.parse(Object.fromEntries(formData));
+  const supabase = await createClient();
+
+  const { data: outgoing, error: findError } = await supabase
+    .from("match_participants")
+    .select("id")
+    .eq("match_id", parsed.match_id)
+    .eq("player_id", parsed.player_out_id)
+    .is("exited_minute", null)
+    .maybeSingle();
+
+  if (findError) throw new Error(findError.message);
+  if (!outgoing) throw new Error("El jugador que sale no tiene una participación activa en este partido.");
+
+  const { error: closeError } = await supabase
+    .from("match_participants")
+    .update({ exited_minute: parsed.minute })
+    .eq("id", outgoing.id);
+  if (closeError) throw new Error(closeError.message);
+
+  // Si el que entra ya estaba anotado en el banco (suplente cargado al armar la alineación),
+  // actualizamos esa fila en vez de insertar una nueva — match_participants tiene un unique
+  // (match_id, player_id), así que no puede haber dos filas del mismo jugador en el partido.
+  const { data: benchRow, error: benchError } = await supabase
+    .from("match_participants")
+    .select("id")
+    .eq("match_id", parsed.match_id)
+    .eq("player_id", parsed.player_in_id)
+    .maybeSingle();
+  if (benchError) throw new Error(benchError.message);
+
+  if (benchRow) {
+    const { error: updateError } = await supabase
+      .from("match_participants")
+      .update({
+        entered_minute: parsed.minute,
+        is_goalkeeper: parsed.is_goalkeeper,
+        substituted_for_player_id: parsed.player_out_id,
+      })
+      .eq("id", benchRow.id);
+    if (updateError) throw new Error(updateError.message);
+  } else {
+    const { error: insertError } = await supabase.from("match_participants").insert({
+      match_id: parsed.match_id,
+      team_id: parsed.team_id,
+      player_id: parsed.player_in_id,
+      role: "substitute",
+      is_goalkeeper: parsed.is_goalkeeper,
+      entered_minute: parsed.minute,
+      substituted_for_player_id: parsed.player_out_id,
+    });
+    if (insertError) throw new Error(insertError.message);
+  }
+
+  revalidatePath(`/admin/partidos/${parsed.match_id}`);
+}
