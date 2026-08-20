@@ -92,9 +92,18 @@ export async function deletePlayer(playerId: string) {
 // El jugador conserva su identidad (players.id) aunque más adelante tenga su propio login.
 export async function linkPlayerToUser(playerId: string, userId: string) {
   const supabase = await createClient();
+
+  // Si el usuario ya tiene perfil (ej. es admin), no le pisamos el rol al vincularlo a un
+  // jugador — un upsert con role fijo en "player" degradaría a un admin sin querer.
+  const { data: existing } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", userId)
+    .maybeSingle();
+
   const { error } = await supabase
     .from("profiles")
-    .upsert({ id: userId, player_id: playerId, role: "player" }, { onConflict: "id" });
+    .upsert({ id: userId, player_id: playerId, role: existing?.role ?? "player" }, { onConflict: "id" });
   if (error) throw new Error(error.message);
 
   revalidatePath(`/admin/jugadores/${playerId}`);
