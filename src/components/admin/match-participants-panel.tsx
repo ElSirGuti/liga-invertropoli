@@ -1,0 +1,226 @@
+"use client";
+
+import { useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { addParticipant, removeParticipant, setMatchCaptain } from "@/lib/actions/match-participants";
+import { substitutePlayer } from "@/lib/actions/match-participants";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+type Participant = {
+  id: string;
+  player_id: string;
+  role: "starter" | "substitute";
+  is_goalkeeper: boolean;
+  is_captain: boolean;
+  entered_minute: number | null;
+  exited_minute: number | null;
+  player: { id: string; full_name: string; is_external: boolean } | null;
+};
+
+type Player = { id: string; full_name: string };
+
+export function MatchParticipantsPanel({
+  matchId,
+  team,
+  participants,
+  allPlayers,
+}: {
+  matchId: string;
+  team: { id: string; name: string };
+  participants: Participant[];
+  allPlayers: Player[];
+}) {
+  const [pending, startTransition] = useTransition();
+  const router = useRouter();
+
+  const active = participants.filter((p) => p.exited_minute == null);
+
+  function handleAdd(formData: FormData) {
+    formData.set("match_id", matchId);
+    formData.set("team_id", team.id);
+    startTransition(async () => {
+      try {
+        await addParticipant(formData);
+        router.refresh();
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Ocurrió un error.");
+      }
+    });
+  }
+
+  function handleRemove(participantId: string) {
+    startTransition(async () => {
+      try {
+        await removeParticipant(participantId, matchId);
+        router.refresh();
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Ocurrió un error.");
+      }
+    });
+  }
+
+  function handleSetCaptain(playerId: string) {
+    startTransition(async () => {
+      try {
+        await setMatchCaptain(matchId, team.id, playerId);
+        router.refresh();
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Ocurrió un error.");
+      }
+    });
+  }
+
+  function handleSubstitute(formData: FormData) {
+    formData.set("match_id", matchId);
+    formData.set("team_id", team.id);
+    startTransition(async () => {
+      try {
+        await substitutePlayer(formData);
+        toast.success("Sustitución cargada.");
+        router.refresh();
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Ocurrió un error.");
+      }
+    });
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-1">
+        {participants.map((p) => (
+          <div key={p.id} className="flex items-center justify-between rounded-md border px-3 py-1.5 text-sm">
+            <span>
+              {p.player?.full_name}
+              {p.is_captain && (
+                <Badge className="ml-2" variant="default">
+                  C
+                </Badge>
+              )}
+              {p.is_goalkeeper && (
+                <Badge variant="secondary" className="ml-2">
+                  Arquero
+                </Badge>
+              )}
+              {p.role === "substitute" && (
+                <Badge variant="outline" className="ml-2">
+                  Suplente{p.entered_minute != null ? ` · entró ${p.entered_minute}'` : ""}
+                </Badge>
+              )}
+              {p.player?.is_external && (
+                <Badge variant="outline" className="ml-2">
+                  Externo
+                </Badge>
+              )}
+              {p.exited_minute != null && (
+                <span className="ml-2 text-muted-foreground">salió {p.exited_minute}&apos;</span>
+              )}
+            </span>
+            {p.exited_minute == null && (
+              <span className="flex gap-2">
+                {!p.is_captain && (
+                  <button
+                    onClick={() => handleSetCaptain(p.player_id)}
+                    disabled={pending}
+                    className="text-xs text-muted-foreground hover:text-foreground"
+                  >
+                    Hacer capitán
+                  </button>
+                )}
+                <button
+                  onClick={() => handleRemove(p.id)}
+                  disabled={pending}
+                  className="text-xs text-muted-foreground hover:text-destructive"
+                >
+                  Quitar
+                </button>
+              </span>
+            )}
+          </div>
+        ))}
+        {participants.length === 0 && (
+          <p className="text-sm text-muted-foreground">Sin alineación cargada.</p>
+        )}
+      </div>
+
+      <form action={handleAdd} className="space-y-2 rounded-md border p-3">
+        <p className="text-xs font-medium text-muted-foreground">Agregar jugador a la alineación</p>
+        <Select name="player_id">
+          <SelectTrigger>
+            <SelectValue placeholder="Jugador" />
+          </SelectTrigger>
+          <SelectContent>
+            {allPlayers.map((p) => (
+              <SelectItem key={p.id} value={p.id}>
+                {p.full_name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select name="role" defaultValue="starter">
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="starter">Titular</SelectItem>
+            <SelectItem value="substitute">Suplente (banco)</SelectItem>
+          </SelectContent>
+        </Select>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="is_goalkeeper" value="true" className="h-4 w-4" />
+          Es el arquero
+        </label>
+        <Button type="submit" size="sm" disabled={pending}>
+          Agregar
+        </Button>
+      </form>
+
+      {active.length > 0 && (
+        <form action={handleSubstitute} className="space-y-2 rounded-md border p-3">
+          <p className="text-xs font-medium text-muted-foreground">Registrar sustitución</p>
+          <Select name="player_out_id">
+            <SelectTrigger>
+              <SelectValue placeholder="Sale" />
+            </SelectTrigger>
+            <SelectContent>
+              {active.map((p) => (
+                <SelectItem key={p.player_id} value={p.player_id}>
+                  {p.player?.full_name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select name="player_in_id">
+            <SelectTrigger>
+              <SelectValue placeholder="Entra" />
+            </SelectTrigger>
+            <SelectContent>
+              {allPlayers.map((p) => (
+                <SelectItem key={p.id} value={p.id}>
+                  {p.full_name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Input name="minute" type="number" placeholder="Minuto" min={0} required />
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="is_goalkeeper" value="true" className="h-4 w-4" />
+            Entra como arquero
+          </label>
+          <Button type="submit" size="sm" disabled={pending}>
+            Sustituir
+          </Button>
+        </form>
+      )}
+    </div>
+  );
+}
