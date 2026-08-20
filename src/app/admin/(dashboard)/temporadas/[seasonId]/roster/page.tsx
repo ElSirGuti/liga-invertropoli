@@ -19,7 +19,7 @@ export default async function SeasonRosterPage({
         .from("team_season_players")
         .select("player_id, team_id, jersey_number, is_captain, player:players(full_name, is_external)")
         .eq("season_id", seasonId),
-      supabase.from("players").select("id, full_name").order("full_name"),
+      supabase.from("players").select("id, full_name").eq("is_active", true).order("full_name"),
     ]);
   if (!season) notFound();
 

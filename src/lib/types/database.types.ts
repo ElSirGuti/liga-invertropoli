@@ -46,6 +46,7 @@ export interface Database {
           position: PlayerPosition | null;
           birth_date: string | null;
           is_external: boolean;
+          is_active: boolean;
           created_at: string;
         };
         Insert: {
@@ -56,6 +57,7 @@ export interface Database {
           position?: PlayerPosition | null;
           birth_date?: string | null;
           is_external?: boolean;
+          is_active?: boolean;
           created_at?: string;
         };
         Update: Partial<Database["public"]["Tables"]["players"]["Insert"]>;

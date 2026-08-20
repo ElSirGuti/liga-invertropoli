@@ -23,7 +23,7 @@ export default async function AdminMatchDetailPage({
 
   const supabase = await createClient();
   const [{ data: allPlayers }, { data: homeRoster }, { data: awayRoster }] = await Promise.all([
-    supabase.from("players").select("id, full_name").order("full_name"),
+    supabase.from("players").select("id, full_name").eq("is_active", true).order("full_name"),
     supabase
       .from("team_season_players")
       .select("player:players(id, full_name)")

@@ -82,9 +82,30 @@ export async function updatePlayer(playerId: string, formData: FormData) {
 export async function deletePlayer(playerId: string) {
   const supabase = await createClient();
   const { error } = await supabase.from("players").delete().eq("id", playerId);
+  if (error) {
+    // 23503 = foreign_key_violation: el jugador ya tiene partidos/goles registrados.
+    // Borrarlo rompería ese historial, así que no se permite — hay que desactivarlo.
+    if (error.code === "23503") {
+      throw new Error(
+        "No se puede eliminar: este jugador ya tiene partidos registrados. Si ya no juega, marcalo como inactivo en vez de borrarlo."
+      );
+    }
+    throw new Error(error.message);
+  }
+
+  revalidatePath("/admin/jugadores");
+  revalidatePath("/jugadores");
+}
+
+// Alternativa a borrar cuando el jugador ya tiene historial: deja de aparecer para sumarlo
+// a nuevas plantillas/alineaciones, pero conserva intactas todas sus estadísticas pasadas.
+export async function setPlayerActive(playerId: string, isActive: boolean) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("players").update({ is_active: isActive }).eq("id", playerId);
   if (error) throw new Error(error.message);
 
   revalidatePath("/admin/jugadores");
+  revalidatePath(`/admin/jugadores/${playerId}`);
   revalidatePath("/jugadores");
 }
 

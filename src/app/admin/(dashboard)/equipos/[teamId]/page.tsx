@@ -42,7 +42,7 @@ export default async function EditTeamPage({
           .select("player_id, team_id, jersey_number, is_captain, player:players(full_name, is_external)")
           .eq("season_id", season.id)
           .eq("team_id", teamId),
-        supabase.from("players").select("id, full_name").order("full_name"),
+        supabase.from("players").select("id, full_name").eq("is_active", true).order("full_name"),
       ])
     : [{ data: [] }, { data: [] }];
 

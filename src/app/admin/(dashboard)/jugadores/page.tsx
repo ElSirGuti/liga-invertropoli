@@ -23,12 +23,17 @@ export default async function AdminJugadoresPage() {
         {players?.map((player) => (
           <Link key={player.id} href={`/admin/jugadores/${player.id}`}>
             <Card className="transition-colors hover:bg-muted">
-              <CardContent className="py-4">
+              <CardContent className={`py-4 ${!player.is_active ? "opacity-60" : ""}`}>
                 <p className="font-medium">
                   {player.full_name}
                   {player.is_external && (
                     <Badge variant="outline" className="ml-2">
                       Externo
+                    </Badge>
+                  )}
+                  {!player.is_active && (
+                    <Badge variant="outline" className="ml-2">
+                      Inactivo
                     </Badge>
                   )}
                 </p>

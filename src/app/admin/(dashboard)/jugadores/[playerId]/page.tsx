@@ -4,7 +4,9 @@ import { updatePlayer, deletePlayer } from "@/lib/actions/players";
 import { EditEntityForm } from "@/components/admin/edit-entity-form";
 import { PlayerFormFields } from "@/components/admin/player-form-fields";
 import { LinkPlayerUserForm } from "@/components/admin/link-player-user-form";
+import { TogglePlayerActiveButton } from "@/components/admin/toggle-player-active-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 export default async function EditPlayerPage({
   params,
@@ -25,8 +27,12 @@ export default async function EditPlayerPage({
   return (
     <div className="max-w-lg space-y-6">
       <Card>
-        <CardHeader>
-          <CardTitle>{player.full_name}</CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="flex items-center gap-2">
+            {player.full_name}
+            {!player.is_active && <Badge variant="outline">Inactivo</Badge>}
+          </CardTitle>
+          <TogglePlayerActiveButton playerId={playerId} isActive={player.is_active} />
         </CardHeader>
         <CardContent>
           <EditEntityForm action={updateWithId} deleteAction={deleteWithId}>
