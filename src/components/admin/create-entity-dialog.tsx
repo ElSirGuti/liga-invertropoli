@@ -11,6 +11,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { callAction } from "@/lib/call-action";
 
 export function CreateEntityDialog({
   triggerLabel,
@@ -30,7 +31,7 @@ export function CreateEntityDialog({
   function handleSubmit(formData: FormData) {
     startTransition(async () => {
       try {
-        await action(formData);
+        await callAction(action, formData);
         toast.success("Guardado correctamente.");
         setOpen(false);
         router.refresh();

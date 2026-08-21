@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { addMatchEvent, deleteMatchEvent } from "@/lib/actions/match-events";
+import { callAction } from "@/lib/call-action";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -61,7 +62,7 @@ export function MatchEventsPanel({
     formData.set("season_id", seasonId);
     startTransition(async () => {
       try {
-        await addMatchEvent(formData);
+        await callAction(addMatchEvent, formData);
         toast.success("Evento cargado.");
         router.refresh();
       } catch (err) {

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { addLineup } from "@/lib/actions/match-participants";
+import { callAction } from "@/lib/call-action";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -55,7 +56,7 @@ export function LineupBuilder({
 
     startTransition(async () => {
       try {
-        await addLineup(formData);
+        await callAction(addLineup, formData);
         toast.success("Alineación cargada.");
         router.refresh();
       } catch (err) {

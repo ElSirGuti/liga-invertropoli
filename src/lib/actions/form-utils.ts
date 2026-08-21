@@ -1,5 +1,13 @@
+import { z, ZodError } from "zod";
 import type { ZodType } from "zod";
-import { ZodError } from "zod";
+
+// zod's z.string().uuid() valida el formato RFC4122 estricto (nibble de versión 1-5),
+// que rechaza UUIDs perfectamente válidos para Postgres pero "no estándar" (ej. los ids
+// de prueba tipo 00000000-0000-0000-0000-000000000001 de un seed). A la app le alcanza con
+// que tenga forma de UUID — Postgres es el que manda sobre si es un uuid válido o no.
+export const uuidLike = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, {
+  message: "ID inválido.",
+});
 
 // Los inputs de fecha/hora vacíos mandan un string vacío ("") en el FormData, no ausencia
 // del campo. Postgres rechaza "" para columnas tipadas date/time ("invalid input syntax"),

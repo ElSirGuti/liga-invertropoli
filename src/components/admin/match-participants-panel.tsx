@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { addParticipant, removeParticipant, setMatchCaptain } from "@/lib/actions/match-participants";
 import { substitutePlayer } from "@/lib/actions/match-participants";
+import { callAction } from "@/lib/call-action";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -50,7 +51,7 @@ export function MatchParticipantsPanel({
     formData.set("team_id", team.id);
     startTransition(async () => {
       try {
-        await addParticipant(formData);
+        await callAction(addParticipant, formData);
         router.refresh();
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Ocurrió un error.");
@@ -85,7 +86,7 @@ export function MatchParticipantsPanel({
     formData.set("team_id", team.id);
     startTransition(async () => {
       try {
-        await substitutePlayer(formData);
+        await callAction(substitutePlayer, formData);
         toast.success("Sustitución cargada.");
         router.refresh();
       } catch (err) {

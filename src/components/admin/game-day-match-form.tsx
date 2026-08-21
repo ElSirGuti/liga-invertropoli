@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createMatch } from "@/lib/actions/matches";
+import { callAction } from "@/lib/call-action";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -40,7 +41,7 @@ export function GameDayMatchForm({
   function handleSubmit(formData: FormData) {
     startTransition(async () => {
       try {
-        await createMatch(formData);
+        await callAction(createMatch, formData);
         toast.success("Partido creado.");
         router.refresh();
       } catch (err) {

@@ -13,11 +13,11 @@ export function GameDayFormFields({
 }) {
   return (
     <div className="space-y-4">
-      {seasonId && <input type="hidden" name="season_id" value={seasonId} />}
       <div className="space-y-1.5">
         <Label htmlFor="date">Fecha</Label>
         <Input id="date" name="date" type="date" required defaultValue={gameDay?.date ?? ""} />
       </div>
+      {seasonId && <input type="hidden" name="season_id" value={seasonId} />}
       <div className="space-y-1.5">
         <Label htmlFor="venue">Cancha</Label>
         <Input id="venue" name="venue" placeholder="Cancha El Bosque" defaultValue={gameDay?.venue ?? ""} />

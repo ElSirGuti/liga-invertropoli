@@ -4,12 +4,12 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { dbError } from "@/lib/actions/db-errors";
-import { parseOrThrow } from "@/lib/actions/form-utils";
+import { parseOrThrow, uuidLike } from "@/lib/actions/form-utils";
 
 const addParticipantSchema = z.object({
-  match_id: z.string().uuid(),
-  team_id: z.string().uuid(),
-  player_id: z.string().uuid(),
+  match_id: uuidLike,
+  team_id: uuidLike,
+  player_id: uuidLike,
   role: z.enum(["starter", "substitute"]).default("starter"),
   is_goalkeeper: z.coerce.boolean().default(false),
 });
@@ -28,10 +28,10 @@ export async function addParticipant(formData: FormData) {
 }
 
 const lineupSchema = z.object({
-  match_id: z.string().uuid(),
-  season_id: z.string().uuid(),
-  team_id: z.string().uuid(),
-  goalkeeper_id: z.string().uuid().optional().nullable(),
+  match_id: uuidLike,
+  season_id: uuidLike,
+  team_id: uuidLike,
+  goalkeeper_id: uuidLike.optional().nullable(),
 });
 
 // Creador de alineación: da de alta titulares Y suplentes (banco) de una sola vez desde
@@ -121,10 +121,10 @@ export async function removeParticipant(participantId: string, matchId: string) 
 }
 
 const substituteSchema = z.object({
-  match_id: z.string().uuid(),
-  team_id: z.string().uuid(),
-  player_out_id: z.string().uuid(),
-  player_in_id: z.string().uuid(),
+  match_id: uuidLike,
+  team_id: uuidLike,
+  player_out_id: uuidLike,
+  player_in_id: uuidLike,
   minute: z.coerce.number().int().min(0),
   // El arquero es fijo por partido salvo sustitución explícita: si se está reemplazando
   // al arquero, marcar true para que el que entra herede el rol.

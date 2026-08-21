@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { callAction } from "@/lib/call-action";
 
 export function EditEntityForm({
   action,
@@ -21,7 +22,7 @@ export function EditEntityForm({
   function handleSubmit(formData: FormData) {
     startTransition(async () => {
       try {
-        await action(formData);
+        await callAction(action, formData);
         toast.success("Cambios guardados.");
         router.refresh();
       } catch (err) {

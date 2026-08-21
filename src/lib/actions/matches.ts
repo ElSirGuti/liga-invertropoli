@@ -4,14 +4,14 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { dbError } from "@/lib/actions/db-errors";
-import { parseOrThrow } from "@/lib/actions/form-utils";
+import { parseOrThrow, uuidLike } from "@/lib/actions/form-utils";
 import type { MatchStatus } from "@/lib/types/database.types";
 
 const matchSchema = z.object({
-  season_id: z.string().uuid(),
-  game_day_id: z.string().uuid().optional().nullable().or(z.literal("")),
-  home_team_id: z.string().uuid(),
-  away_team_id: z.string().uuid(),
+  season_id: uuidLike,
+  game_day_id: uuidLike.optional().nullable().or(z.literal("")),
+  home_team_id: uuidLike,
+  away_team_id: uuidLike,
   match_date: z.string().min(1),
   duration_minutes: z.coerce.number().int().min(1).default(90),
   venue: z.string().optional().nullable(),

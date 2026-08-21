@@ -4,16 +4,16 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { dbError } from "@/lib/actions/db-errors";
-import { parseOrThrow } from "@/lib/actions/form-utils";
+import { parseOrThrow, uuidLike } from "@/lib/actions/form-utils";
 
 const eventSchema = z
   .object({
-    match_id: z.string().uuid(),
-    season_id: z.string().uuid(),
+    match_id: uuidLike,
+    season_id: uuidLike,
     type: z.enum(["goal", "own_goal", "yellow_card", "red_card"]),
-    team_id: z.string().uuid(),
-    player_id: z.string().uuid().optional().nullable(),
-    assist_player_id: z.string().uuid().optional().nullable(),
+    team_id: uuidLike,
+    player_id: uuidLike.optional().nullable(),
+    assist_player_id: uuidLike.optional().nullable(),
     minute: z.coerce.number().int().min(0).optional().nullable(),
     is_penalty: z.coerce.boolean().default(false),
   })

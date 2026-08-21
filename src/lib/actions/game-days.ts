@@ -4,10 +4,10 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { dbError } from "@/lib/actions/db-errors";
-import { emptyToNull, parseOrThrow } from "@/lib/actions/form-utils";
+import { emptyToNull, parseOrThrow, uuidLike } from "@/lib/actions/form-utils";
 
 const gameDaySchema = z.object({
-  season_id: z.string().uuid(),
+  season_id: uuidLike,
   date: z.string().min(1),
   venue: z.string().optional().nullable(),
   start_time: z.string().optional().nullable(),
