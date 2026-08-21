@@ -85,9 +85,9 @@ export function AdminSidebar() {
       {/* Sidebar: fijo en desktop, drawer deslizante en mobile */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col justify-between border-r bg-muted/30 p-4 transition-transform duration-200",
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col justify-between border-r bg-background p-4 shadow-xl transition-transform duration-200",
           open ? "translate-x-0" : "-translate-x-full",
-          "lg:static lg:z-auto lg:w-56 lg:shrink-0 lg:translate-x-0"
+          "lg:static lg:z-auto lg:w-56 lg:shrink-0 lg:translate-x-0 lg:bg-muted/30 lg:shadow-none"
         )}
       >
         <button
