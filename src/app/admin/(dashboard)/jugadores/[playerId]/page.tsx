@@ -7,6 +7,7 @@ import { LinkPlayerUserForm } from "@/components/admin/link-player-user-form";
 import { TogglePlayerActiveButton } from "@/components/admin/toggle-player-active-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { formatPlayerName } from "@/lib/utils";
 
 export default async function EditPlayerPage({
   params,
@@ -29,7 +30,7 @@ export default async function EditPlayerPage({
       <Card>
         <CardHeader className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
           <CardTitle className="flex flex-wrap items-center gap-2">
-            {player.full_name}
+            {formatPlayerName(player.full_name, player.nickname)}
             {!player.is_active && <Badge variant="outline">Inactivo</Badge>}
           </CardTitle>
           <TogglePlayerActiveButton playerId={playerId} isActive={player.is_active} />

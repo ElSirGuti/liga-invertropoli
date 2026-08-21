@@ -3,16 +3,16 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import type { Database } from "@/lib/types/database.types";
+import type { Database, PlayerPosition } from "@/lib/types/database.types";
 
 type Player = Database["public"]["Tables"]["players"]["Row"];
+
+const POSITIONS: { value: PlayerPosition; label: string }[] = [
+  { value: "GK", label: "Arquero (GK)" },
+  { value: "DEF", label: "Defensa (DEF)" },
+  { value: "MID", label: "Mediocampista (MID)" },
+  { value: "FWD", label: "Delantero (FWD)" },
+];
 
 export function PlayerFormFields({ player }: { player?: Player | null }) {
   const [preview, setPreview] = useState<string | null>(player?.photo_url ?? null);
@@ -46,18 +46,21 @@ export function PlayerFormFields({ player }: { player?: Player | null }) {
         <input type="hidden" name="existing_photo_url" value={player?.photo_url ?? ""} />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="position">Posición</Label>
-        <Select name="position" defaultValue={player?.position ?? undefined}>
-          <SelectTrigger id="position">
-            <SelectValue placeholder="Seleccionar" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="GK">Arquero (GK)</SelectItem>
-            <SelectItem value="DEF">Defensa (DEF)</SelectItem>
-            <SelectItem value="MID">Mediocampista (MID)</SelectItem>
-            <SelectItem value="FWD">Delantero (FWD)</SelectItem>
-          </SelectContent>
-        </Select>
+        <Label>Posiciones (puede jugar en más de una)</Label>
+        <div className="flex flex-wrap gap-3">
+          {POSITIONS.map((pos) => (
+            <label key={pos.value} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                name="positions"
+                value={pos.value}
+                defaultChecked={player?.positions?.includes(pos.value) ?? false}
+                className="h-4 w-4"
+              />
+              {pos.label}
+            </label>
+          ))}
+        </div>
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="birth_date">Fecha de nacimiento</Label>

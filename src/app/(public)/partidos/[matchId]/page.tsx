@@ -4,6 +4,7 @@ import { getMatch, getMatchEvents, getMatchParticipants } from "@/lib/queries/ma
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { TeamCrest } from "@/components/public/team-crest";
+import { formatPlayerName } from "@/lib/utils";
 
 const eventLabel: Record<string, string> = {
   goal: "⚽ Gol",
@@ -68,10 +69,14 @@ export default async function MatchDetailPage({
           {events.map((e) => (
             <div key={e.id} className="flex items-center justify-between border-b py-2 text-sm last:border-0">
               <span>
-                {eventLabel[e.type]} — {e.player?.full_name ?? "—"}
+                {eventLabel[e.type]} —{" "}
+                {e.player ? formatPlayerName(e.player.full_name, e.player.nickname) : "—"}
                 {e.is_penalty && <Badge className="ml-2" variant="secondary">Penal</Badge>}
                 {e.assist_player && (
-                  <span className="text-muted-foreground"> (asistencia: {e.assist_player.full_name})</span>
+                  <span className="text-muted-foreground">
+                    {" "}
+                    (asistencia: {formatPlayerName(e.assist_player.full_name, e.assist_player.nickname)})
+                  </span>
                 )}
               </span>
               <span className="text-muted-foreground">
@@ -97,7 +102,7 @@ export default async function MatchDetailPage({
                 {byTeam(team.id).map((p) => (
                   <div key={p.id} className="flex items-center justify-between text-sm">
                     <span>
-                      {p.player?.full_name}
+                      {p.player ? formatPlayerName(p.player.full_name, p.player.nickname) : "—"}
                       {p.is_captain && <Badge className="ml-2">C</Badge>}
                       {p.is_goalkeeper && <Badge className="ml-2" variant="secondary">Arquero</Badge>}
                       {p.role === "substitute" && (

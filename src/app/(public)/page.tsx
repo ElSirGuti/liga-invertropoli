@@ -8,6 +8,7 @@ import { MatchCard } from "@/components/public/match-card";
 import { TeamCrest } from "@/components/public/team-crest";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { formatPlayerName } from "@/lib/utils";
 
 export default async function HomePage() {
   const season = await getActiveSeason();
@@ -107,7 +108,7 @@ export default async function HomePage() {
               <span className="flex items-center gap-3">
                 <span className="w-4 text-muted-foreground">{i + 1}</span>
                 <TeamCrest name={s.player?.full_name ?? "—"} logoUrl={s.player?.photo_url} size="sm" />
-                {s.player?.full_name}
+                {s.player ? formatPlayerName(s.player.full_name, s.player.nickname) : "—"}
                 {s.player?.is_external && (
                   <Badge variant="outline" className="text-[10px]">
                     Externo

@@ -5,6 +5,7 @@ import { CreateEntityDialog } from "@/components/admin/create-entity-dialog";
 import { PlayerFormFields } from "@/components/admin/player-form-fields";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { formatPlayerName } from "@/lib/utils";
 
 export default async function AdminJugadoresPage() {
   const supabase = await createClient();
@@ -25,7 +26,7 @@ export default async function AdminJugadoresPage() {
             <Card className="transition-colors hover:bg-muted">
               <CardContent className={`py-4 ${!player.is_active ? "opacity-60" : ""}`}>
                 <p className="font-medium">
-                  {player.full_name}
+                  {formatPlayerName(player.full_name, player.nickname)}
                   {player.is_external && (
                     <Badge variant="outline" className="ml-2">
                       Externo
@@ -37,7 +38,9 @@ export default async function AdminJugadoresPage() {
                     </Badge>
                   )}
                 </p>
-                <p className="text-sm text-muted-foreground">{player.position ?? "Sin posición"}</p>
+                <p className="text-sm text-muted-foreground">
+                  {player.positions?.length ? player.positions.join(", ") : "Sin posición"}
+                </p>
               </CardContent>
             </Card>
           </Link>

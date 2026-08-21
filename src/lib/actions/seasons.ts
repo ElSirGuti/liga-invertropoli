@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/utils";
 import { dbError } from "@/lib/actions/db-errors";
+import { emptyToNull } from "@/lib/actions/form-utils";
 
 const seasonSchema = z.object({
   name: z.string().min(1),
@@ -25,7 +26,8 @@ function normalizeSlug(raw: Record<string, FormDataEntryValue>) {
 }
 
 export async function createSeason(formData: FormData) {
-  const parsed = seasonSchema.parse(normalizeSlug(Object.fromEntries(formData)));
+  const raw = emptyToNull(normalizeSlug(Object.fromEntries(formData)), ["start_date", "end_date"]);
+  const parsed = seasonSchema.parse(raw);
   const supabase = await createClient();
 
   const { error } = await supabase.from("seasons").insert(parsed);
@@ -35,7 +37,8 @@ export async function createSeason(formData: FormData) {
 }
 
 export async function updateSeason(seasonId: string, formData: FormData) {
-  const parsed = seasonSchema.partial().parse(normalizeSlug(Object.fromEntries(formData)));
+  const raw = emptyToNull(normalizeSlug(Object.fromEntries(formData)), ["start_date", "end_date"]);
+  const parsed = seasonSchema.partial().parse(raw);
   const supabase = await createClient();
 
   const { error } = await supabase.from("seasons").update(parsed).eq("id", seasonId);

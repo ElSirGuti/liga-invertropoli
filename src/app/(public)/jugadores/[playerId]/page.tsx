@@ -18,6 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { TeamCrest } from "@/components/public/team-crest";
+import { formatPlayerName } from "@/lib/utils";
 
 export default async function PlayerDetailPage({
   params,
@@ -42,9 +43,15 @@ export default async function PlayerDetailPage({
       <div className="flex items-center gap-4">
         <TeamCrest name={player.full_name} logoUrl={player.photo_url} size="lg" />
         <div>
-          <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">{player.full_name}</h1>
-          <div className="mt-1 flex gap-2">
-            {player.position && <Badge variant="secondary">{player.position}</Badge>}
+          <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
+            {formatPlayerName(player.full_name, player.nickname)}
+          </h1>
+          <div className="mt-1 flex flex-wrap gap-2">
+            {player.positions?.map((pos) => (
+              <Badge key={pos} variant="secondary">
+                {pos}
+              </Badge>
+            ))}
             {player.is_external && <Badge variant="outline">Externo</Badge>}
           </div>
         </div>

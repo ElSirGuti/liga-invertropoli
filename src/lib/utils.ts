@@ -5,6 +5,11 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
+// "Juan Pérez" + "El Tanque" -> Juan Pérez "El Tanque"
+export function formatPlayerName(fullName: string, nickname?: string | null) {
+  return nickname ? `${fullName} "${nickname}"` : fullName
+}
+
 // Normaliza cualquier texto a un slug valido (minusculas, sin acentos, solo [a-z0-9-]),
 // colapsando guiones repetidos y recortando los de las puntas. Usar para el valor final
 // (ej. al derivar el slug automáticamente desde el nombre, o al normalizar en el servidor).

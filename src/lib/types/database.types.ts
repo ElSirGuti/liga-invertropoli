@@ -43,7 +43,7 @@ export interface Database {
           full_name: string;
           nickname: string | null;
           photo_url: string | null;
-          position: PlayerPosition | null;
+          positions: PlayerPosition[];
           birth_date: string | null;
           is_external: boolean;
           is_active: boolean;
@@ -54,7 +54,7 @@ export interface Database {
           full_name: string;
           nickname?: string | null;
           photo_url?: string | null;
-          position?: PlayerPosition | null;
+          positions?: PlayerPosition[];
           birth_date?: string | null;
           is_external?: boolean;
           is_active?: boolean;

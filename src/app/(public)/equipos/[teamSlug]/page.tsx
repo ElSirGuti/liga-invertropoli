@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { TeamCrest } from "@/components/public/team-crest";
 import { MatchCard } from "@/components/public/match-card";
+import { formatPlayerName } from "@/lib/utils";
 
 export default async function TeamDetailPage({
   params,
@@ -62,7 +63,7 @@ export default async function TeamDetailPage({
                   <span className="w-5 text-muted-foreground">#{r.jersey_number}</span>
                 )}
                 <TeamCrest name={r.player?.full_name ?? "—"} logoUrl={r.player?.photo_url} size="sm" />
-                {r.player?.full_name}
+                {r.player ? formatPlayerName(r.player.full_name, r.player.nickname) : "—"}
                 {r.is_captain && (
                   <Badge className="ml-1" variant="secondary">
                     Capitán
@@ -74,7 +75,7 @@ export default async function TeamDetailPage({
                   </Badge>
                 )}
               </span>
-              <span className="text-muted-foreground">{r.player?.position}</span>
+              <span className="text-muted-foreground">{r.player?.positions?.join(", ")}</span>
             </Link>
           ))}
           {roster.length === 0 && (

@@ -4,20 +4,31 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { dbError } from "@/lib/actions/db-errors";
+import { emptyToNull } from "@/lib/actions/form-utils";
+import type { PlayerPosition } from "@/lib/types/database.types";
 
 const playerSchema = z.object({
   full_name: z.string().min(1),
   nickname: z.string().optional().nullable(),
   photo_url: z.string().url().optional().nullable().or(z.literal("")),
-  position: z.enum(["GK", "DEF", "MID", "FWD"]).optional().nullable(),
   birth_date: z.string().optional().nullable(),
 });
+
+const VALID_POSITIONS: PlayerPosition[] = ["GK", "DEF", "MID", "FWD"];
 
 // z.coerce.boolean() NO sirve acá: hace `Boolean(valor)`, y en JS cualquier string no
 // vacío (incluido el texto "false") es truthy — por eso is_external siempre quedaba en
 // true. Se interpreta el string a mano en vez de dejárselo a zod.
 function resolveIsExternal(formData: FormData): boolean {
   return formData.get("is_external") === "true";
+}
+
+// Un jugador puede marcar varias posiciones (checkboxes con el mismo name).
+function resolvePositions(formData: FormData): PlayerPosition[] {
+  return formData
+    .getAll("positions")
+    .map(String)
+    .filter((p): p is PlayerPosition => VALID_POSITIONS.includes(p as PlayerPosition));
 }
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
@@ -57,9 +68,11 @@ export async function createPlayer(formData: FormData) {
   const supabase = await createClient();
   const photo_url = await resolvePhotoUrl(supabase, formData);
   const is_external = resolveIsExternal(formData);
-  const parsed = playerSchema.parse({ ...Object.fromEntries(formData), photo_url });
+  const positions = resolvePositions(formData);
+  const raw = emptyToNull(Object.fromEntries(formData), ["birth_date"]);
+  const parsed = playerSchema.parse({ ...raw, photo_url });
 
-  const { error } = await supabase.from("players").insert({ ...parsed, is_external });
+  const { error } = await supabase.from("players").insert({ ...parsed, is_external, positions });
   if (error) throw dbError(error);
 
   revalidatePath("/admin/jugadores");
@@ -70,9 +83,14 @@ export async function updatePlayer(playerId: string, formData: FormData) {
   const supabase = await createClient();
   const photo_url = await resolvePhotoUrl(supabase, formData);
   const is_external = resolveIsExternal(formData);
-  const parsed = playerSchema.partial().parse({ ...Object.fromEntries(formData), photo_url });
+  const positions = resolvePositions(formData);
+  const raw = emptyToNull(Object.fromEntries(formData), ["birth_date"]);
+  const parsed = playerSchema.partial().parse({ ...raw, photo_url });
 
-  const { error } = await supabase.from("players").update({ ...parsed, is_external }).eq("id", playerId);
+  const { error } = await supabase
+    .from("players")
+    .update({ ...parsed, is_external, positions })
+    .eq("id", playerId);
   if (error) throw dbError(error);
 
   revalidatePath("/admin/jugadores");

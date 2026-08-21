@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { TeamCrest } from "@/components/public/team-crest";
+import { formatPlayerName } from "@/lib/utils";
 
 export default async function JugadoresPage({
   searchParams,
@@ -70,7 +71,9 @@ export default async function JugadoresPage({
                 <TableCell className="font-medium">
                   <Link href={`/jugadores/${row.player_id}`} className="flex items-center gap-2 hover:underline">
                     <TeamCrest name={row.player?.full_name ?? "—"} logoUrl={row.player?.photo_url} size="sm" />
-                    <span className="truncate">{row.player?.full_name}</span>
+                    <span className="truncate">
+                      {row.player ? formatPlayerName(row.player.full_name, row.player.nickname) : "—"}
+                    </span>
                     {row.player?.is_external && (
                       <Badge variant="outline" className="text-[10px]">
                         Externo

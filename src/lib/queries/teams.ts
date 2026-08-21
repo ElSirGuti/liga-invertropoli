@@ -20,7 +20,7 @@ export async function getTeamRoster(teamId: string, seasonId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("team_season_players")
-    .select("*, player:players(id, full_name, nickname, photo_url, position, is_external)")
+    .select("*, player:players(id, full_name, nickname, photo_url, positions, is_external)")
     .eq("team_id", teamId)
     .eq("season_id", seasonId)
     .order("jersey_number");

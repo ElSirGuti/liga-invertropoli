@@ -14,7 +14,7 @@ export async function listPlayerStats(seasonId?: string) {
 
   const { data: players, error: playersError } = await supabase
     .from("players")
-    .select("id, full_name, nickname, photo_url, position, is_external")
+    .select("id, full_name, nickname, photo_url, positions, is_external")
     .in(
       "id",
       rows.map((r) => r.player_id)
