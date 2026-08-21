@@ -45,6 +45,7 @@ export function NewMatchForm({ seasons }: { seasons: Season[] }) {
           name="season_id"
           value={seasonId}
           onValueChange={(value) => value && setSeasonId(value)}
+          required
         >
           <SelectTrigger>
             <SelectValue placeholder="Seleccionar temporada" />
@@ -61,7 +62,7 @@ export function NewMatchForm({ seasons }: { seasons: Season[] }) {
 
       <div className="space-y-1.5">
         <Label>Equipo local</Label>
-        <Select name="home_team_id">
+        <Select name="home_team_id" required>
           <SelectTrigger>
             <SelectValue placeholder="Seleccionar equipo" />
           </SelectTrigger>
@@ -77,7 +78,7 @@ export function NewMatchForm({ seasons }: { seasons: Season[] }) {
 
       <div className="space-y-1.5">
         <Label>Equipo visitante</Label>
-        <Select name="away_team_id">
+        <Select name="away_team_id" required>
           <SelectTrigger>
             <SelectValue placeholder="Seleccionar equipo" />
           </SelectTrigger>

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { dbError } from "@/lib/actions/db-errors";
-import { emptyToNull } from "@/lib/actions/form-utils";
+import { emptyToNull, parseOrThrow } from "@/lib/actions/form-utils";
 import type { PlayerPosition } from "@/lib/types/database.types";
 
 const playerSchema = z.object({
@@ -72,7 +72,7 @@ export async function createPlayer(formData: FormData) {
   const is_external = resolveIsExternal(formData);
   const positions = resolvePositions(formData);
   const raw = emptyToNull(Object.fromEntries(formData), ["birth_date"]);
-  const parsed = playerSchema.parse({ ...raw, photo_url });
+  const parsed = parseOrThrow(playerSchema, { ...raw, photo_url });
 
   const { error } = await supabase.from("players").insert({ ...parsed, is_external, positions });
   if (error) throw dbError(error);
@@ -87,7 +87,7 @@ export async function updatePlayer(playerId: string, formData: FormData) {
   const is_external = resolveIsExternal(formData);
   const positions = resolvePositions(formData);
   const raw = emptyToNull(Object.fromEntries(formData), ["birth_date"]);
-  const parsed = playerSchema.partial().parse({ ...raw, photo_url });
+  const parsed = parseOrThrow(playerSchema.partial(), { ...raw, photo_url });
 
   const { error } = await supabase
     .from("players")

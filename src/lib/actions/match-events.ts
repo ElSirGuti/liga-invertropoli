@@ -4,6 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { dbError } from "@/lib/actions/db-errors";
+import { parseOrThrow } from "@/lib/actions/form-utils";
 
 const eventSchema = z
   .object({
@@ -27,7 +28,7 @@ const eventSchema = z
 // (match_participants.team_id), que puede diferir de su equipo de temporada si estaba prestado.
 export async function addMatchEvent(formData: FormData) {
   const raw = Object.fromEntries(formData);
-  const parsed = eventSchema.parse({
+  const parsed = parseOrThrow(eventSchema, {
     ...raw,
     assist_player_id: raw.assist_player_id || null,
     minute: raw.minute || null,

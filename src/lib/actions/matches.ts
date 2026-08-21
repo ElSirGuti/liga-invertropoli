@@ -4,6 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { dbError } from "@/lib/actions/db-errors";
+import { parseOrThrow } from "@/lib/actions/form-utils";
 import type { MatchStatus } from "@/lib/types/database.types";
 
 const matchSchema = z.object({
@@ -17,7 +18,7 @@ const matchSchema = z.object({
 });
 
 export async function createMatch(formData: FormData) {
-  const parsed = matchSchema.parse(Object.fromEntries(formData));
+  const parsed = parseOrThrow(matchSchema, Object.fromEntries(formData));
   if (parsed.home_team_id === parsed.away_team_id) {
     throw new Error("El equipo local y visitante no pueden ser el mismo.");
   }

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { dbError } from "@/lib/actions/db-errors";
+import { parseOrThrow } from "@/lib/actions/form-utils";
 
 const addParticipantSchema = z.object({
   match_id: z.string().uuid(),
@@ -17,7 +18,7 @@ const addParticipantSchema = z.object({
 // team_id es el equipo con el que juega ESTE partido, no necesariamente su equipo de temporada
 // (puede ser un jugador prestado del rival o un invitado externo sin equipo de temporada).
 export async function addParticipant(formData: FormData) {
-  const parsed = addParticipantSchema.parse(Object.fromEntries(formData));
+  const parsed = parseOrThrow(addParticipantSchema, Object.fromEntries(formData));
   const supabase = await createClient();
 
   const { error } = await supabase.from("match_participants").insert(parsed);
@@ -38,7 +39,7 @@ const lineupSchema = z.object({
 // quedar registrado en el banco sin haber entrado (entered_minute queda null hasta que
 // substitutePlayer lo marque como ingresado).
 export async function addLineup(formData: FormData) {
-  const parsed = lineupSchema.parse({
+  const parsed = parseOrThrow(lineupSchema, {
     match_id: formData.get("match_id"),
     season_id: formData.get("season_id"),
     team_id: formData.get("team_id"),
@@ -134,7 +135,7 @@ const substituteSchema = z.object({
 // Si el que entra es el nuevo arquero, is_goalkeeper=true — el índice único parcial en la DB
 // garantiza que no quede más de un arquero "activo" por equipo y partido.
 export async function substitutePlayer(formData: FormData) {
-  const parsed = substituteSchema.parse(Object.fromEntries(formData));
+  const parsed = parseOrThrow(substituteSchema, Object.fromEntries(formData));
   const supabase = await createClient();
 
   const { data: outgoing, error: findError } = await supabase

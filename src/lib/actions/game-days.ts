@@ -4,7 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { dbError } from "@/lib/actions/db-errors";
-import { emptyToNull } from "@/lib/actions/form-utils";
+import { emptyToNull, parseOrThrow } from "@/lib/actions/form-utils";
 
 const gameDaySchema = z.object({
   season_id: z.string().uuid(),
@@ -17,7 +17,7 @@ const gameDaySchema = z.object({
 
 export async function createGameDay(formData: FormData) {
   const raw = emptyToNull(Object.fromEntries(formData), ["start_time", "end_time"]);
-  const parsed = gameDaySchema.parse(raw);
+  const parsed = parseOrThrow(gameDaySchema, raw);
   const supabase = await createClient();
 
   const { data, error } = await supabase.from("game_days").insert(parsed).select("id").single();
@@ -29,7 +29,7 @@ export async function createGameDay(formData: FormData) {
 
 export async function updateGameDay(gameDayId: string, formData: FormData) {
   const raw = emptyToNull(Object.fromEntries(formData), ["start_time", "end_time"]);
-  const parsed = gameDaySchema.partial().parse(raw);
+  const parsed = parseOrThrow(gameDaySchema.partial(), raw);
   const supabase = await createClient();
 
   const { error } = await supabase.from("game_days").update(parsed).eq("id", gameDayId);

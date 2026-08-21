@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/utils";
 import { dbError } from "@/lib/actions/db-errors";
+import { parseOrThrow } from "@/lib/actions/form-utils";
 
 const teamSchema = z.object({
   name: z.string().min(1),
@@ -23,7 +24,7 @@ function normalizeSlug(raw: Record<string, FormDataEntryValue>) {
 }
 
 export async function createTeam(formData: FormData) {
-  const parsed = teamSchema.parse(normalizeSlug(Object.fromEntries(formData)));
+  const parsed = parseOrThrow(teamSchema, normalizeSlug(Object.fromEntries(formData)));
   const supabase = await createClient();
 
   const { error } = await supabase.from("teams").insert(parsed);
@@ -34,7 +35,7 @@ export async function createTeam(formData: FormData) {
 }
 
 export async function updateTeam(teamId: string, formData: FormData) {
-  const parsed = teamSchema.partial().parse(normalizeSlug(Object.fromEntries(formData)));
+  const parsed = parseOrThrow(teamSchema.partial(), normalizeSlug(Object.fromEntries(formData)));
   const supabase = await createClient();
 
   const { error } = await supabase.from("teams").update(parsed).eq("id", teamId);
