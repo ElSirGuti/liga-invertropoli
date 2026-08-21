@@ -4,6 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/utils";
+import { dbError } from "@/lib/actions/db-errors";
 
 const teamSchema = z.object({
   name: z.string().min(1),
@@ -26,7 +27,7 @@ export async function createTeam(formData: FormData) {
   const supabase = await createClient();
 
   const { error } = await supabase.from("teams").insert(parsed);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath("/admin/equipos");
   revalidatePath("/equipos");
@@ -37,7 +38,7 @@ export async function updateTeam(teamId: string, formData: FormData) {
   const supabase = await createClient();
 
   const { error } = await supabase.from("teams").update(parsed).eq("id", teamId);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath("/admin/equipos");
   revalidatePath(`/admin/equipos/${teamId}`);
@@ -47,7 +48,7 @@ export async function updateTeam(teamId: string, formData: FormData) {
 export async function deleteTeam(teamId: string) {
   const supabase = await createClient();
   const { error } = await supabase.from("teams").delete().eq("id", teamId);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath("/admin/equipos");
   revalidatePath("/equipos");

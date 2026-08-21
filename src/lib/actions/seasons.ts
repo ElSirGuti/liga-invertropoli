@@ -4,6 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/utils";
+import { dbError } from "@/lib/actions/db-errors";
 
 const seasonSchema = z.object({
   name: z.string().min(1),
@@ -28,7 +29,7 @@ export async function createSeason(formData: FormData) {
   const supabase = await createClient();
 
   const { error } = await supabase.from("seasons").insert(parsed);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath("/admin/temporadas");
 }
@@ -38,7 +39,7 @@ export async function updateSeason(seasonId: string, formData: FormData) {
   const supabase = await createClient();
 
   const { error } = await supabase.from("seasons").update(parsed).eq("id", seasonId);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath("/admin/temporadas");
   revalidatePath(`/admin/temporadas/${seasonId}`);
@@ -52,10 +53,10 @@ export async function setActiveSeason(seasonId: string) {
     .from("seasons")
     .update({ is_active: false })
     .eq("is_active", true);
-  if (clearError) throw new Error(clearError.message);
+  if (clearError) throw dbError(clearError);
 
   const { error } = await supabase.from("seasons").update({ is_active: true }).eq("id", seasonId);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath("/", "layout");
 }
@@ -63,7 +64,7 @@ export async function setActiveSeason(seasonId: string) {
 export async function addTeamToSeason(seasonId: string, teamId: string) {
   const supabase = await createClient();
   const { error } = await supabase.from("season_teams").insert({ season_id: seasonId, team_id: teamId });
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath(`/admin/temporadas/${seasonId}`);
 }
@@ -75,7 +76,7 @@ export async function removeTeamFromSeason(seasonId: string, teamId: string) {
     .delete()
     .eq("season_id", seasonId)
     .eq("team_id", teamId);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath(`/admin/temporadas/${seasonId}`);
 }
@@ -98,7 +99,7 @@ export async function setTeamRoster(
     },
     { onConflict: "season_id,player_id" }
   );
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath(`/admin/temporadas/${seasonId}/roster`);
 }
@@ -114,14 +115,14 @@ export async function setSeasonCaptain(seasonId: string, teamId: string, playerI
     .eq("season_id", seasonId)
     .eq("team_id", teamId)
     .eq("is_captain", true);
-  if (clearError) throw new Error(clearError.message);
+  if (clearError) throw dbError(clearError);
 
   const { error } = await supabase
     .from("team_season_players")
     .update({ is_captain: true })
     .eq("season_id", seasonId)
     .eq("player_id", playerId);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath(`/admin/temporadas/${seasonId}/roster`);
   revalidatePath("/equipos");
@@ -134,7 +135,7 @@ export async function removeFromRoster(seasonId: string, playerId: string) {
     .delete()
     .eq("season_id", seasonId)
     .eq("player_id", playerId);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath(`/admin/temporadas/${seasonId}/roster`);
 }

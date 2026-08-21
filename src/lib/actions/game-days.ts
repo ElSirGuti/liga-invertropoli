@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { dbError } from "@/lib/actions/db-errors";
 
 const gameDaySchema = z.object({
   season_id: z.string().uuid(),
@@ -18,7 +19,7 @@ export async function createGameDay(formData: FormData) {
   const supabase = await createClient();
 
   const { data, error } = await supabase.from("game_days").insert(parsed).select("id").single();
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath("/admin/jornadas");
   return data.id as string;
@@ -29,7 +30,7 @@ export async function updateGameDay(gameDayId: string, formData: FormData) {
   const supabase = await createClient();
 
   const { error } = await supabase.from("game_days").update(parsed).eq("id", gameDayId);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath("/admin/jornadas");
   revalidatePath(`/admin/jornadas/${gameDayId}`);
@@ -38,7 +39,7 @@ export async function updateGameDay(gameDayId: string, formData: FormData) {
 export async function deleteGameDay(gameDayId: string) {
   const supabase = await createClient();
   const { error } = await supabase.from("game_days").delete().eq("id", gameDayId);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath("/admin/jornadas");
 }

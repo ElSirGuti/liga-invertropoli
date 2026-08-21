@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { dbError } from "@/lib/actions/db-errors";
 
 const playerSchema = z.object({
   full_name: z.string().min(1),
@@ -59,7 +60,7 @@ export async function createPlayer(formData: FormData) {
   const parsed = playerSchema.parse({ ...Object.fromEntries(formData), photo_url });
 
   const { error } = await supabase.from("players").insert({ ...parsed, is_external });
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath("/admin/jugadores");
   revalidatePath("/jugadores");
@@ -72,7 +73,7 @@ export async function updatePlayer(playerId: string, formData: FormData) {
   const parsed = playerSchema.partial().parse({ ...Object.fromEntries(formData), photo_url });
 
   const { error } = await supabase.from("players").update({ ...parsed, is_external }).eq("id", playerId);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath("/admin/jugadores");
   revalidatePath(`/admin/jugadores/${playerId}`);
@@ -90,7 +91,7 @@ export async function deletePlayer(playerId: string) {
         "No se puede eliminar: este jugador ya tiene partidos registrados. Si ya no juega, marcalo como inactivo en vez de borrarlo."
       );
     }
-    throw new Error(error.message);
+    throw dbError(error);
   }
 
   revalidatePath("/admin/jugadores");
@@ -102,7 +103,7 @@ export async function deletePlayer(playerId: string) {
 export async function setPlayerActive(playerId: string, isActive: boolean) {
   const supabase = await createClient();
   const { error } = await supabase.from("players").update({ is_active: isActive }).eq("id", playerId);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath("/admin/jugadores");
   revalidatePath(`/admin/jugadores/${playerId}`);
@@ -125,7 +126,7 @@ export async function linkPlayerToUser(playerId: string, userId: string) {
   const { error } = await supabase
     .from("profiles")
     .upsert({ id: userId, player_id: playerId, role: existing?.role ?? "player" }, { onConflict: "id" });
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath(`/admin/jugadores/${playerId}`);
 }

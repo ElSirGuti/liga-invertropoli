@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { dbError } from "@/lib/actions/db-errors";
 
 const addParticipantSchema = z.object({
   match_id: z.string().uuid(),
@@ -20,7 +21,7 @@ export async function addParticipant(formData: FormData) {
   const supabase = await createClient();
 
   const { error } = await supabase.from("match_participants").insert(parsed);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath(`/admin/partidos/${parsed.match_id}`);
 }
@@ -81,7 +82,7 @@ export async function addLineup(formData: FormData) {
   ];
 
   const { error } = await supabase.from("match_participants").insert(rows);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath(`/admin/partidos/${parsed.match_id}`);
 }
@@ -98,14 +99,14 @@ export async function setMatchCaptain(matchId: string, teamId: string, playerId:
     .eq("match_id", matchId)
     .eq("team_id", teamId)
     .eq("is_captain", true);
-  if (clearError) throw new Error(clearError.message);
+  if (clearError) throw dbError(clearError);
 
   const { error } = await supabase
     .from("match_participants")
     .update({ is_captain: true })
     .eq("match_id", matchId)
     .eq("player_id", playerId);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath(`/admin/partidos/${matchId}`);
 }
@@ -113,7 +114,7 @@ export async function setMatchCaptain(matchId: string, teamId: string, playerId:
 export async function removeParticipant(participantId: string, matchId: string) {
   const supabase = await createClient();
   const { error } = await supabase.from("match_participants").delete().eq("id", participantId);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath(`/admin/partidos/${matchId}`);
 }
@@ -144,14 +145,14 @@ export async function substitutePlayer(formData: FormData) {
     .is("exited_minute", null)
     .maybeSingle();
 
-  if (findError) throw new Error(findError.message);
+  if (findError) throw dbError(findError);
   if (!outgoing) throw new Error("El jugador que sale no tiene una participación activa en este partido.");
 
   const { error: closeError } = await supabase
     .from("match_participants")
     .update({ exited_minute: parsed.minute })
     .eq("id", outgoing.id);
-  if (closeError) throw new Error(closeError.message);
+  if (closeError) throw dbError(closeError);
 
   // Si el que entra ya estaba anotado en el banco (suplente cargado al armar la alineación),
   // actualizamos esa fila en vez de insertar una nueva — match_participants tiene un unique
@@ -162,7 +163,7 @@ export async function substitutePlayer(formData: FormData) {
     .eq("match_id", parsed.match_id)
     .eq("player_id", parsed.player_in_id)
     .maybeSingle();
-  if (benchError) throw new Error(benchError.message);
+  if (benchError) throw dbError(benchError);
 
   if (benchRow) {
     const { error: updateError } = await supabase
@@ -173,7 +174,7 @@ export async function substitutePlayer(formData: FormData) {
         substituted_for_player_id: parsed.player_out_id,
       })
       .eq("id", benchRow.id);
-    if (updateError) throw new Error(updateError.message);
+    if (updateError) throw dbError(updateError);
   } else {
     const { error: insertError } = await supabase.from("match_participants").insert({
       match_id: parsed.match_id,
@@ -184,7 +185,7 @@ export async function substitutePlayer(formData: FormData) {
       entered_minute: parsed.minute,
       substituted_for_player_id: parsed.player_out_id,
     });
-    if (insertError) throw new Error(insertError.message);
+    if (insertError) throw dbError(insertError);
   }
 
   revalidatePath(`/admin/partidos/${parsed.match_id}`);

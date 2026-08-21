@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMatch, getMatchEvents, getMatchParticipants } from "@/lib/queries/matches";
 import { MatchStatusControl } from "@/components/admin/match-status-control";
+import { DeleteMatchButton } from "@/components/admin/delete-match-button";
 import { LineupBuilder } from "@/components/admin/lineup-builder";
 import { MatchParticipantsPanel } from "@/components/admin/match-participants-panel";
 import { MatchEventsPanel } from "@/components/admin/match-events-panel";
@@ -60,9 +61,12 @@ export default async function AdminMatchDetailPage({
   return (
     <div className="space-y-6">
       <div className="space-y-3">
-        <h1 className="font-heading text-3xl font-bold tracking-tight">
-          {match.home_team.name} {match.home_score} - {match.away_score} {match.away_team.name}
-        </h1>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h1 className="font-heading text-3xl font-bold tracking-tight">
+            {match.home_team.name} {match.home_score} - {match.away_score} {match.away_team.name}
+          </h1>
+          <DeleteMatchButton matchId={match.id} />
+        </div>
         <MatchStatusControl matchId={match.id} status={match.status} />
       </div>
 

@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { dbError } from "@/lib/actions/db-errors";
 import type { MatchStatus } from "@/lib/types/database.types";
 
 const matchSchema = z.object({
@@ -27,7 +28,7 @@ export async function createMatch(formData: FormData) {
     .insert({ ...parsed, game_day_id: parsed.game_day_id || null })
     .select("id")
     .single();
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath("/admin/partidos");
   if (parsed.game_day_id) revalidatePath(`/admin/jornadas/${parsed.game_day_id}`);
@@ -37,7 +38,7 @@ export async function createMatch(formData: FormData) {
 export async function updateMatchStatus(matchId: string, status: MatchStatus) {
   const supabase = await createClient();
   const { error } = await supabase.from("matches").update({ status }).eq("id", matchId);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath("/admin/partidos");
   revalidatePath(`/admin/partidos/${matchId}`);
@@ -47,7 +48,7 @@ export async function updateMatchStatus(matchId: string, status: MatchStatus) {
 export async function deleteMatch(matchId: string) {
   const supabase = await createClient();
   const { error } = await supabase.from("matches").delete().eq("id", matchId);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath("/admin/partidos");
   revalidatePath("/partidos");

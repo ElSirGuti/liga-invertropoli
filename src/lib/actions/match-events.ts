@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { dbError } from "@/lib/actions/db-errors";
 
 const eventSchema = z
   .object({
@@ -34,7 +35,7 @@ export async function addMatchEvent(formData: FormData) {
 
   const supabase = await createClient();
   const { error } = await supabase.from("match_events").insert(parsed);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath(`/admin/partidos/${parsed.match_id}`);
   revalidatePath("/jugadores");
@@ -44,7 +45,7 @@ export async function addMatchEvent(formData: FormData) {
 export async function deleteMatchEvent(eventId: string, matchId: string) {
   const supabase = await createClient();
   const { error } = await supabase.from("match_events").delete().eq("id", eventId);
-  if (error) throw new Error(error.message);
+  if (error) throw dbError(error);
 
   revalidatePath(`/admin/partidos/${matchId}`);
   revalidatePath("/jugadores");
