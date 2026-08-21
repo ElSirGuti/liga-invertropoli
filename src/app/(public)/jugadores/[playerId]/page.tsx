@@ -83,6 +83,7 @@ export default async function PlayerDetailPage({
           <CardTitle className="text-base">Por temporada</CardTitle>
         </CardHeader>
         <CardContent>
+          <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
@@ -112,6 +113,7 @@ export default async function PlayerDetailPage({
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
 

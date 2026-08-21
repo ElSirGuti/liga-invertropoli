@@ -17,7 +17,7 @@ export default async function AdminGameDaysPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="font-heading text-3xl font-bold tracking-tight">Jornadas</h1>
         {season && (
           <CreateEntityDialog triggerLabel="Nueva jornada" title="Crear jornada" action={handleCreate}>
@@ -34,7 +34,7 @@ export default async function AdminGameDaysPage() {
         {gameDays.map((gd) => (
           <Link key={gd.id} href={`/admin/jornadas/${gd.id}`}>
             <Card className="transition-colors hover:bg-muted">
-              <CardContent className="flex items-center justify-between py-4">
+              <CardContent className="flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <span className="font-medium">
                   {new Date(gd.date + "T00:00:00").toLocaleDateString("es-CO", {
                     weekday: "long",

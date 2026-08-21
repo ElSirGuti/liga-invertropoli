@@ -10,7 +10,7 @@ export default async function AdminEquiposPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="font-heading text-3xl font-bold tracking-tight">Equipos</h1>
         <CreateEntityDialog triggerLabel="Nuevo equipo" title="Crear equipo" action={createTeam}>
           <TeamFormFields />

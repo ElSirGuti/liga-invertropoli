@@ -11,7 +11,7 @@ export default async function AdminTemporadasPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="font-heading text-3xl font-bold tracking-tight">Temporadas</h1>
         <CreateEntityDialog triggerLabel="Nueva temporada" title="Crear temporada" action={createSeason}>
           <SeasonFormFields />
@@ -22,7 +22,7 @@ export default async function AdminTemporadasPage() {
         {seasons.map((season) => (
           <Link key={season.id} href={`/admin/temporadas/${season.id}`}>
             <Card className="transition-colors hover:bg-muted">
-              <CardContent className="flex items-center justify-between py-4">
+              <CardContent className="flex flex-wrap items-center justify-between gap-2 py-4">
                 <span className="font-medium">{season.name}</span>
                 {season.is_active && <Badge>Activa</Badge>}
               </CardContent>

@@ -81,7 +81,7 @@ export function LineupBuilder({
       </p>
       <div className="space-y-1.5">
         {roster.map((p) => (
-          <div key={p.id} className="flex items-center justify-between gap-2 text-sm">
+          <div key={p.id} className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-2">
             <span className="truncate">{p.full_name}</span>
             <div className="flex shrink-0 gap-1">
               {STATUS_OPTIONS.map((opt) => (

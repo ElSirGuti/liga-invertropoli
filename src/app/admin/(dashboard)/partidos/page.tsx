@@ -23,7 +23,7 @@ export default async function AdminPartidosPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="font-heading text-3xl font-bold tracking-tight">Partidos</h1>
         <Link href="/admin/partidos/nuevo">
           <Button>Nuevo partido</Button>
@@ -34,7 +34,7 @@ export default async function AdminPartidosPage() {
         {matches?.map((m) => (
           <Link key={m.id} href={`/admin/partidos/${m.id}`}>
             <Card className="transition-colors hover:bg-muted">
-              <CardContent className="flex items-center justify-between py-4">
+              <CardContent className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="font-medium">
                     {m.home_team?.name} {m.status === "finished" ? `${m.home_score} - ${m.away_score}` : "vs"}{" "}
@@ -44,7 +44,9 @@ export default async function AdminPartidosPage() {
                     {m.season?.name} · {new Date(m.match_date).toLocaleString("es-CO")}
                   </p>
                 </div>
-                <Badge variant="outline">{statusLabel[m.status]}</Badge>
+                <Badge variant="outline" className="self-start sm:self-auto">
+                  {statusLabel[m.status]}
+                </Badge>
               </CardContent>
             </Card>
           </Link>

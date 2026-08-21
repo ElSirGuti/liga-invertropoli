@@ -2,8 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { MenuIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const links = [
   { href: "/", label: "Inicio" },
@@ -21,11 +28,13 @@ export function Navbar({ isAdmin }: { isAdmin: boolean }) {
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4">
         <Link
           href="/"
-          className="font-heading flex items-center gap-2 py-3 text-xl font-bold tracking-tight"
+          className="font-heading flex items-center gap-2 py-3 text-lg font-bold tracking-tight sm:text-xl"
         >
           <span className="text-primary">⚽</span> Liga Invertropoli
         </Link>
-        <div className="flex items-center gap-2">
+
+        {/* Desktop: nav horizontal completa */}
+        <div className="hidden items-center gap-2 sm:flex">
           <nav className="flex gap-1 text-sm">
             {links.map((link) => {
               const active = link.href === "/" ? pathname === "/" : pathname?.startsWith(link.href);
@@ -51,6 +60,26 @@ export function Navbar({ isAdmin }: { isAdmin: boolean }) {
             </Link>
           )}
         </div>
+
+        {/* Mobile: menú desplegable */}
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={<button aria-label="Abrir menú" />}
+            className="flex size-9 items-center justify-center rounded-md text-foreground sm:hidden"
+          >
+            <MenuIcon className="size-5" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            {links.map((link) => (
+              <DropdownMenuItem key={link.href} render={<Link href={link.href} />}>
+                {link.label}
+              </DropdownMenuItem>
+            ))}
+            {isAdmin && (
+              <DropdownMenuItem render={<Link href="/admin" />}>Admin</DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </header>
   );

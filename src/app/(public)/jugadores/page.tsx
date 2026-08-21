@@ -58,9 +58,9 @@ export default async function JugadoresPage({
               <TableHead className="text-center text-xs">PJ</TableHead>
               <TableHead className="text-center text-xs">Goles</TableHead>
               <TableHead className="text-center text-xs">Asist.</TableHead>
-              <TableHead className="text-center text-xs">Autogoles</TableHead>
-              <TableHead className="text-center text-xs">🟨</TableHead>
-              <TableHead className="text-center text-xs">🟥</TableHead>
+              <TableHead className="hidden text-center text-xs sm:table-cell">Autogoles</TableHead>
+              <TableHead className="hidden text-center text-xs sm:table-cell">🟨</TableHead>
+              <TableHead className="hidden text-center text-xs sm:table-cell">🟥</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -81,9 +81,9 @@ export default async function JugadoresPage({
                 <TableCell className="text-center text-sm tabular-nums text-muted-foreground">{row.matches_played}</TableCell>
                 <TableCell className="text-center text-sm font-bold tabular-nums text-primary">{row.goals}</TableCell>
                 <TableCell className="text-center text-sm tabular-nums text-muted-foreground">{row.assists}</TableCell>
-                <TableCell className="text-center text-sm tabular-nums text-muted-foreground">{row.own_goals}</TableCell>
-                <TableCell className="text-center text-sm tabular-nums text-muted-foreground">{row.yellow_cards}</TableCell>
-                <TableCell className="text-center text-sm tabular-nums text-muted-foreground">{row.red_cards}</TableCell>
+                <TableCell className="hidden text-center text-sm tabular-nums text-muted-foreground sm:table-cell">{row.own_goals}</TableCell>
+                <TableCell className="hidden text-center text-sm tabular-nums text-muted-foreground sm:table-cell">{row.yellow_cards}</TableCell>
+                <TableCell className="hidden text-center text-sm tabular-nums text-muted-foreground sm:table-cell">{row.red_cards}</TableCell>
               </TableRow>
             ))}
             {sorted.length === 0 && (

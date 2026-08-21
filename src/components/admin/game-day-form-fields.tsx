@@ -22,7 +22,7 @@ export function GameDayFormFields({
         <Label htmlFor="venue">Cancha</Label>
         <Input id="venue" name="venue" placeholder="Cancha El Bosque" defaultValue={gameDay?.venue ?? ""} />
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="start_time">Desde</Label>
           <Input id="start_time" name="start_time" type="time" defaultValue={gameDay?.start_time ?? ""} />

@@ -35,9 +35,9 @@ export function StandingsTable({ rows }: { rows: StandingRow[] }) {
             <TableHead className="text-center text-xs">G</TableHead>
             <TableHead className="text-center text-xs">E</TableHead>
             <TableHead className="text-center text-xs">P</TableHead>
-            <TableHead className="text-center text-xs">GF</TableHead>
-            <TableHead className="text-center text-xs">GC</TableHead>
-            <TableHead className="text-center text-xs">DG</TableHead>
+            <TableHead className="hidden text-center text-xs sm:table-cell">GF</TableHead>
+            <TableHead className="hidden text-center text-xs sm:table-cell">GC</TableHead>
+            <TableHead className="hidden text-center text-xs sm:table-cell">DG</TableHead>
             <TableHead className="text-center text-xs font-bold">Pts</TableHead>
           </TableRow>
         </TableHeader>
@@ -60,9 +60,9 @@ export function StandingsTable({ rows }: { rows: StandingRow[] }) {
               <TableCell className="text-center text-sm tabular-nums text-muted-foreground">{row.won}</TableCell>
               <TableCell className="text-center text-sm tabular-nums text-muted-foreground">{row.drawn}</TableCell>
               <TableCell className="text-center text-sm tabular-nums text-muted-foreground">{row.lost}</TableCell>
-              <TableCell className="text-center text-sm tabular-nums text-muted-foreground">{row.goals_for}</TableCell>
-              <TableCell className="text-center text-sm tabular-nums text-muted-foreground">{row.goals_against}</TableCell>
-              <TableCell className="text-center text-sm tabular-nums text-muted-foreground">{row.goal_difference}</TableCell>
+              <TableCell className="hidden text-center text-sm tabular-nums text-muted-foreground sm:table-cell">{row.goals_for}</TableCell>
+              <TableCell className="hidden text-center text-sm tabular-nums text-muted-foreground sm:table-cell">{row.goals_against}</TableCell>
+              <TableCell className="hidden text-center text-sm tabular-nums text-muted-foreground sm:table-cell">{row.goal_difference}</TableCell>
               <TableCell className="text-center text-sm font-bold tabular-nums text-primary">{row.points}</TableCell>
             </TableRow>
           ))}

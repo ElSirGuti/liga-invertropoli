@@ -24,9 +24,9 @@ export default async function TablaPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="font-heading text-3xl font-bold tracking-tight">Tabla de posiciones</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {seasons.map((s) => (
             <Link key={s.id} href={`/tabla?temporada=${s.slug}`}>
               <Badge variant={s.id === season.id ? "default" : "outline"}>{s.name}</Badge>

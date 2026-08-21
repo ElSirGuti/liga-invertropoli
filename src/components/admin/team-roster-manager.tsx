@@ -83,8 +83,11 @@ export function TeamRosterManager({
   return (
     <div className="space-y-2">
       {roster.map((r) => (
-        <div key={r.player_id} className="flex items-center justify-between rounded-md border px-3 py-1.5 text-sm">
-          <span>
+        <div
+          key={r.player_id}
+          className="flex flex-col gap-2 rounded-md border px-3 py-1.5 text-sm sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span className="flex flex-wrap items-center gap-1">
             {r.jersey_number != null && <span className="mr-2 text-muted-foreground">#{r.jersey_number}</span>}
             {r.player?.full_name}
             {r.is_captain && (
@@ -117,9 +120,9 @@ export function TeamRosterManager({
       {roster.length === 0 && <p className="text-sm text-muted-foreground">Sin jugadores todavía.</p>}
 
       {availablePlayers.length > 0 && (
-        <form action={handleAdd} className="flex gap-2 pt-2">
+        <form action={handleAdd} className="flex flex-col gap-2 pt-2 sm:flex-row">
           <Select name="player_id">
-            <SelectTrigger className="w-48">
+            <SelectTrigger className="w-full sm:w-48">
               <SelectValue placeholder="Jugador..." />
             </SelectTrigger>
             <SelectContent>
@@ -130,7 +133,7 @@ export function TeamRosterManager({
               ))}
             </SelectContent>
           </Select>
-          <Input name="jersey_number" type="number" placeholder="#" className="w-20" />
+          <Input name="jersey_number" type="number" placeholder="#" className="w-full sm:w-20" />
           <Button type="submit" disabled={pending}>
             Agregar
           </Button>

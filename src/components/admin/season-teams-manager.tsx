@@ -69,9 +69,9 @@ export function SeasonTeamsManager({
       </div>
 
       {availableTeams.length > 0 && (
-        <form action={handleAdd} className="flex gap-2">
+        <form action={handleAdd} className="flex flex-col gap-2 sm:flex-row">
           <Select name="team_id">
-            <SelectTrigger className="w-56">
+            <SelectTrigger className="w-full sm:w-56">
               <SelectValue placeholder="Agregar equipo..." />
             </SelectTrigger>
             <SelectContent>

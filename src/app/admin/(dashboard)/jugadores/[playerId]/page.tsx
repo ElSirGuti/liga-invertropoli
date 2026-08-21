@@ -27,8 +27,8 @@ export default async function EditPlayerPage({
   return (
     <div className="max-w-lg space-y-6">
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="flex items-center gap-2">
+        <CardHeader className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <CardTitle className="flex flex-wrap items-center gap-2">
             {player.full_name}
             {!player.is_active && <Badge variant="outline">Inactivo</Badge>}
           </CardTitle>

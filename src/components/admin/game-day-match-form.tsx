@@ -55,7 +55,7 @@ export function GameDayMatchForm({
       <input type="hidden" name="game_day_id" value={gameDayId} />
       <input type="hidden" name="venue" value={defaultVenue} />
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label>Local</Label>
           <Select name="home_team_id" defaultValue={suggestedHomeTeamId}>
@@ -88,7 +88,7 @@ export function GameDayMatchForm({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="match_date">Hora</Label>
           <Input

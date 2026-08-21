@@ -33,7 +33,7 @@ export default async function MatchDetailPage({
       <Card className="overflow-hidden">
         <div className="h-1 bg-primary" />
         <CardContent className="flex flex-col items-center gap-4 py-8">
-          <span className="flex items-center gap-2 text-sm text-muted-foreground">
+          <span className="flex flex-wrap items-center justify-center gap-2 px-4 text-center text-sm text-muted-foreground">
             {match.status === "in_progress" && (
               <span className="flex items-center gap-1 font-semibold text-red-400">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" /> EN VIVO
@@ -42,12 +42,12 @@ export default async function MatchDetailPage({
             {new Date(match.match_date).toLocaleString("es-CO")} · {match.duration_minutes} min
             {match.venue ? ` · ${match.venue}` : ""}
           </span>
-          <div className="flex items-center gap-6 sm:gap-10">
+          <div className="flex items-center gap-4 sm:gap-10">
             <Link href={`/equipos/${match.home_team?.slug}`} className="flex flex-col items-center gap-2">
               <TeamCrest name={match.home_team?.name ?? "—"} logoUrl={match.home_team?.logo_url} size="lg" />
               <span className="text-center text-sm font-semibold sm:text-base">{match.home_team?.name}</span>
             </Link>
-            <span className="font-heading text-4xl font-bold tabular-nums sm:text-5xl">
+            <span className="font-heading text-2xl font-bold tabular-nums sm:text-4xl md:text-5xl">
               {match.status === "finished" || match.status === "in_progress"
                 ? `${match.home_score} - ${match.away_score}`
                 : "vs"}

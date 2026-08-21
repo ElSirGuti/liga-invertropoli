@@ -43,7 +43,7 @@ export default async function AdminDashboardPage() {
             <Link
               key={m.id}
               href={`/admin/partidos/${m.id}`}
-              className="flex items-center justify-between rounded-md border px-3 py-2 text-sm hover:bg-muted"
+              className="flex flex-wrap items-center justify-between gap-1 rounded-md border px-3 py-2 text-sm hover:bg-muted"
             >
               <span>
                 {m.home_team?.name} vs {m.away_team?.name}

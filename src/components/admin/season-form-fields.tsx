@@ -42,7 +42,7 @@ export function SeasonFormFields({ season }: { season?: Season | null }) {
           onBlur={(e) => setSlug(slugify(e.target.value))}
         />
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="start_date">Inicio</Label>
           <Input id="start_date" name="start_date" type="date" defaultValue={season?.start_date ?? ""} />
@@ -52,7 +52,7 @@ export function SeasonFormFields({ season }: { season?: Season | null }) {
           <Input id="end_date" name="end_date" type="date" defaultValue={season?.end_date ?? ""} />
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <div className="space-y-1.5">
           <Label htmlFor="points_win">Pts. victoria</Label>
           <Input id="points_win" name="points_win" type="number" defaultValue={season?.points_win ?? 3} />

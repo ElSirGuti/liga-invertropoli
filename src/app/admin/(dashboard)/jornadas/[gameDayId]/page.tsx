@@ -111,6 +111,7 @@ export default async function GameDayDetailPage({
             <CardTitle>Resumen de la jornada</CardTitle>
           </CardHeader>
           <CardContent>
+            <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -135,6 +136,7 @@ export default async function GameDayDetailPage({
                 ))}
               </TableBody>
             </Table>
+            </div>
           </CardContent>
         </Card>
       )}
@@ -148,7 +150,7 @@ export default async function GameDayDetailPage({
             <Link
               key={m.id}
               href={`/admin/partidos/${m.id}`}
-              className="flex items-center justify-between rounded-md border px-3 py-2 text-sm hover:bg-muted"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm hover:bg-muted"
             >
               <span>
                 {m.home_team?.name} {m.status === "finished" ? `${m.home_score} - ${m.away_score}` : "vs"}{" "}

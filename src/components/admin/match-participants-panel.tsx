@@ -98,8 +98,11 @@ export function MatchParticipantsPanel({
     <div className="space-y-4">
       <div className="space-y-1">
         {participants.map((p) => (
-          <div key={p.id} className="flex items-center justify-between rounded-md border px-3 py-1.5 text-sm">
-            <span>
+          <div
+            key={p.id}
+            className="flex flex-col gap-2 rounded-md border px-3 py-1.5 text-sm sm:flex-row sm:items-center sm:justify-between"
+          >
+            <span className="flex flex-wrap items-center gap-1">
               {p.player?.full_name}
               {p.is_captain && (
                 <Badge className="ml-2" variant="default">
