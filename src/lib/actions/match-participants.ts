@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { dbError } from "@/lib/actions/db-errors";
 import { parseOrThrow, uuidLike } from "@/lib/actions/form-utils";
+import { MAX_STARTERS } from "@/lib/match-constants";
 
 const addParticipantSchema = z.object({
   match_id: uuidLike,
@@ -20,6 +21,20 @@ const addParticipantSchema = z.object({
 export async function addParticipant(formData: FormData) {
   const parsed = parseOrThrow(addParticipantSchema, Object.fromEntries(formData));
   const supabase = await createClient();
+
+  if (parsed.role === "starter") {
+    const { count, error: countError } = await supabase
+      .from("match_participants")
+      .select("id", { count: "exact", head: true })
+      .eq("match_id", parsed.match_id)
+      .eq("team_id", parsed.team_id)
+      .eq("role", "starter")
+      .is("exited_minute", null);
+    if (countError) throw dbError(countError);
+    if ((count ?? 0) >= MAX_STARTERS) {
+      throw new Error(`Este equipo ya tiene ${MAX_STARTERS} titulares confirmados. Agregalo como suplente.`);
+    }
+  }
 
   const { error } = await supabase.from("match_participants").insert(parsed);
   if (error) throw dbError(error);
@@ -49,6 +64,9 @@ export async function addLineup(formData: FormData) {
   const substituteIds = new Set(formData.getAll("substitute_ids").map(String).filter(Boolean));
   if (starterIds.size === 0 && substituteIds.size === 0) {
     throw new Error("Marcá al menos un jugador como titular o suplente.");
+  }
+  if (starterIds.size > MAX_STARTERS) {
+    throw new Error(`Máximo ${MAX_STARTERS} titulares por equipo.`);
   }
 
   const supabase = await createClient();

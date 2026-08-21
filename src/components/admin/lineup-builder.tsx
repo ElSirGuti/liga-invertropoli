@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { addLineup } from "@/lib/actions/match-participants";
+import { MAX_STARTERS } from "@/lib/match-constants";
 import { callAction } from "@/lib/call-action";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -78,32 +79,40 @@ export function LineupBuilder({
     <div className="space-y-3 rounded-md border p-3">
       <p className="text-xs font-medium text-muted-foreground">
         Armar alineación desde la plantilla — no todos juegan todas las semanas, marcá quién es
-        titular, quién queda en el banco y quién no va este partido.
+        titular, quién queda en el banco y quién no va este partido. Máximo {MAX_STARTERS} titulares.
       </p>
       <div className="space-y-1.5">
         {roster.map((p) => (
           <div key={p.id} className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-2">
             <span className="truncate">{p.full_name}</span>
             <div className="flex shrink-0 gap-1">
-              {STATUS_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setStatus((prev) => ({ ...prev, [p.id]: opt.value }))}
-                  className={cn(
-                    "rounded-md px-2 py-1 text-xs font-medium transition-colors",
-                    (status[p.id] ?? "none") === opt.value
-                      ? opt.value === "starter"
-                        ? "bg-primary text-primary-foreground"
-                        : opt.value === "substitute"
-                          ? "bg-secondary text-secondary-foreground"
-                          : "bg-muted text-muted-foreground"
-                      : "text-muted-foreground hover:bg-muted"
-                  )}
-                >
-                  {opt.label}
-                </button>
-              ))}
+              {STATUS_OPTIONS.map((opt) => {
+                const isCurrent = (status[p.id] ?? "none") === opt.value;
+                const disabled =
+                  opt.value === "starter" && !isCurrent && starters.length >= MAX_STARTERS;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    disabled={disabled}
+                    title={disabled ? `Ya hay ${MAX_STARTERS} titulares marcados.` : undefined}
+                    onClick={() => setStatus((prev) => ({ ...prev, [p.id]: opt.value }))}
+                    className={cn(
+                      "rounded-md px-2 py-1 text-xs font-medium transition-colors",
+                      disabled && "cursor-not-allowed opacity-40",
+                      isCurrent
+                        ? opt.value === "starter"
+                          ? "bg-primary text-primary-foreground"
+                          : opt.value === "substitute"
+                            ? "bg-secondary text-secondary-foreground"
+                            : "bg-muted text-muted-foreground"
+                        : "text-muted-foreground hover:bg-muted"
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         ))}

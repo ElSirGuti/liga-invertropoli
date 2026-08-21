@@ -10,6 +10,7 @@ import {
   setMatchGoalkeeper,
 } from "@/lib/actions/match-participants";
 import { substitutePlayer } from "@/lib/actions/match-participants";
+import { MAX_STARTERS } from "@/lib/match-constants";
 import { callAction } from "@/lib/call-action";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,6 +54,8 @@ export function MatchParticipantsPanel({
 
   const active = participants.filter((p) => p.exited_minute == null);
   const hasActiveGoalkeeper = active.some((p) => p.is_goalkeeper);
+  const startersCount = active.filter((p) => p.role === "starter").length;
+  const startersFull = startersCount >= MAX_STARTERS;
   const thisTeamIds = new Set(participants.map((p) => p.player_id));
   const otherTeamIds = new Set(takenPlayerIds.filter((id) => !thisTeamIds.has(id)));
   const addablePlayers = allPlayers.filter((p) => !thisTeamIds.has(p.id) && !otherTeamIds.has(p.id));
@@ -208,8 +211,9 @@ export function MatchParticipantsPanel({
           </p>
         )}
         <Select
+          key={startersFull ? "role-full" : "role-open"}
           name="role"
-          defaultValue="starter"
+          defaultValue={startersFull ? "substitute" : "starter"}
           items={[
             { value: "starter", label: "Titular" },
             { value: "substitute", label: "Suplente (banco)" },
@@ -219,10 +223,18 @@ export function MatchParticipantsPanel({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="starter">Titular</SelectItem>
+            <SelectItem value="starter" disabled={startersFull}>
+              Titular
+            </SelectItem>
             <SelectItem value="substitute">Suplente (banco)</SelectItem>
           </SelectContent>
         </Select>
+        {startersFull && (
+          <p className="text-xs text-muted-foreground">
+            Este equipo ya tiene {MAX_STARTERS} titulares confirmados — solo se puede agregar como
+            suplente.
+          </p>
+        )}
         <label
           className="flex items-center gap-2 text-sm"
           title={hasActiveGoalkeeper ? "Este equipo ya tiene un arquero activo. Quitalo o sustituilo antes de asignar otro." : undefined}
