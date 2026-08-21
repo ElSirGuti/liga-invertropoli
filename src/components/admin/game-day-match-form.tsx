@@ -59,7 +59,12 @@ export function GameDayMatchForm({
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label>Local</Label>
-          <Select name="home_team_id" defaultValue={suggestedHomeTeamId} required>
+          <Select
+            name="home_team_id"
+            defaultValue={suggestedHomeTeamId}
+            required
+            items={teams.map((t) => ({ value: t.id, label: t.name }))}
+          >
             <SelectTrigger>
               <SelectValue placeholder="Equipo" />
             </SelectTrigger>
@@ -74,7 +79,12 @@ export function GameDayMatchForm({
         </div>
         <div className="space-y-1.5">
           <Label>Visitante</Label>
-          <Select name="away_team_id" defaultValue={suggestedAwayTeamId} required>
+          <Select
+            name="away_team_id"
+            defaultValue={suggestedAwayTeamId}
+            required
+            items={teams.map((t) => ({ value: t.id, label: t.name }))}
+          >
             <SelectTrigger>
               <SelectValue placeholder="Equipo" />
             </SelectTrigger>

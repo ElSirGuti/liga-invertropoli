@@ -117,7 +117,15 @@ export function MatchEventsPanel({
       <form action={handleSubmit} className="space-y-2 rounded-md border p-3">
         <p className="text-xs font-medium text-muted-foreground">Cargar evento</p>
 
-        <Select name="team_id" value={teamId} onValueChange={(v) => v && setTeamId(v)}>
+        <Select
+          name="team_id"
+          value={teamId}
+          onValueChange={(v) => v && setTeamId(v)}
+          items={[
+            { value: homeTeam.id, label: homeTeam.name },
+            { value: awayTeam.id, label: awayTeam.name },
+          ]}
+        >
           <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
@@ -127,7 +135,17 @@ export function MatchEventsPanel({
           </SelectContent>
         </Select>
 
-        <Select name="type" value={type} onValueChange={(v) => v && setType(v)}>
+        <Select
+          name="type"
+          value={type}
+          onValueChange={(v) => v && setType(v)}
+          items={[
+            { value: "goal", label: "Gol" },
+            { value: "own_goal", label: "Autogol" },
+            { value: "yellow_card", label: "Tarjeta amarilla" },
+            { value: "red_card", label: "Tarjeta roja" },
+          ]}
+        >
           <SelectTrigger>
             <SelectValue />
           </SelectTrigger>

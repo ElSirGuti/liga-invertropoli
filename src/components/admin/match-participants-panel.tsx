@@ -170,7 +170,14 @@ export function MatchParticipantsPanel({
             ))}
           </SelectContent>
         </Select>
-        <Select name="role" defaultValue="starter">
+        <Select
+          name="role"
+          defaultValue="starter"
+          items={[
+            { value: "starter", label: "Titular" },
+            { value: "substitute", label: "Suplente (banco)" },
+          ]}
+        >
           <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
