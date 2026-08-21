@@ -17,10 +17,12 @@ const playerSchema = z.object({
 const VALID_POSITIONS: PlayerPosition[] = ["GK", "DEF", "MID", "FWD"];
 
 // z.coerce.boolean() NO sirve acá: hace `Boolean(valor)`, y en JS cualquier string no
-// vacío (incluido el texto "false") es truthy — por eso is_external siempre quedaba en
-// true. Se interpreta el string a mano en vez de dejárselo a zod.
+// vacío (incluido el texto "false") es truthy. Tampoco sirve formData.get(): devuelve el
+// PRIMER valor con ese nombre, y el input hidden ("false") va antes que el checkbox en el
+// HTML — así que siempre leía "false" sin importar si el checkbox estaba tildado. getAll()
+// + includes() no depende del orden.
 function resolveIsExternal(formData: FormData): boolean {
-  return formData.get("is_external") === "true";
+  return formData.getAll("is_external").includes("true");
 }
 
 // Un jugador puede marcar varias posiciones (checkboxes con el mismo name).

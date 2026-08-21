@@ -68,8 +68,8 @@ export function PlayerFormFields({ player }: { player?: Player | null }) {
       </div>
       <label className="flex items-center gap-2 text-sm">
         {/* un checkbox no marcado no se envía en FormData: este hidden con el mismo name
-            asegura que siempre viaje "false" salvo que el checkbox (que va después en el DOM
-            y por eso pisa el valor) esté tildado */}
+            asegura que siempre viaje al menos "false". El server action lee con getAll()
+            en vez de get() para no depender de qué input aparece primero en el DOM. */}
         <input type="hidden" name="is_external" value="false" />
         <input
           type="checkbox"
