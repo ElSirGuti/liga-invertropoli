@@ -52,6 +52,7 @@ export function MatchParticipantsPanel({
   const router = useRouter();
 
   const active = participants.filter((p) => p.exited_minute == null);
+  const hasActiveGoalkeeper = active.some((p) => p.is_goalkeeper);
   const thisTeamIds = new Set(participants.map((p) => p.player_id));
   const otherTeamIds = new Set(takenPlayerIds.filter((id) => !thisTeamIds.has(id)));
   const addablePlayers = allPlayers.filter((p) => !thisTeamIds.has(p.id) && !otherTeamIds.has(p.id));
@@ -222,10 +223,24 @@ export function MatchParticipantsPanel({
             <SelectItem value="substitute">Suplente (banco)</SelectItem>
           </SelectContent>
         </Select>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="is_goalkeeper" value="true" className="h-4 w-4" />
-          Es el arquero
+        <label
+          className="flex items-center gap-2 text-sm"
+          title={hasActiveGoalkeeper ? "Este equipo ya tiene un arquero activo. Quitalo o sustituilo antes de asignar otro." : undefined}
+        >
+          <input
+            type="checkbox"
+            name="is_goalkeeper"
+            value="true"
+            className="h-4 w-4"
+            disabled={hasActiveGoalkeeper}
+          />
+          <span className={hasActiveGoalkeeper ? "text-muted-foreground" : undefined}>Es el arquero</span>
         </label>
+        {hasActiveGoalkeeper && (
+          <p className="text-xs text-muted-foreground">
+            Ya hay un arquero activo en este equipo — usá &quot;Hacer arquero&quot; para reemplazarlo.
+          </p>
+        )}
         <Button type="submit" size="sm" disabled={pending}>
           Agregar
         </Button>
@@ -269,6 +284,12 @@ export function MatchParticipantsPanel({
             <input type="checkbox" name="is_goalkeeper" value="true" className="h-4 w-4" />
             Entra como arquero
           </label>
+          {hasActiveGoalkeeper && (
+            <p className="text-xs text-muted-foreground">
+              Marcá esto solo si el que sale es el arquero actual — si no, primero quitale la
+              designación desde &quot;Hacer arquero&quot; con otro jugador.
+            </p>
+          )}
           <Button type="submit" size="sm" disabled={pending}>
             Sustituir
           </Button>
