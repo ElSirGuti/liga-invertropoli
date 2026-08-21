@@ -2,7 +2,10 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getGameDay, getGameDayMatches } from "@/lib/queries/game-days";
+import { updateGameDay, deleteGameDay } from "@/lib/actions/game-days";
 import { GameDayMatchForm } from "@/components/admin/game-day-match-form";
+import { EditEntityForm } from "@/components/admin/edit-entity-form";
+import { GameDayFormFields } from "@/components/admin/game-day-form-fields";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -40,6 +43,9 @@ export default async function GameDayDetailPage({
   const teams = (seasonTeams ?? [])
     .map((st) => st.team)
     .filter((t): t is { id: string; name: string } => Boolean(t));
+
+  const updateWithId = updateGameDay.bind(null, gameDayId);
+  const deleteWithId = deleteGameDay.bind(null, gameDayId);
 
   // Resumen por equipo dentro de esta jornada: PJ, G-E-P y minutos totales en cancha —
   // ayuda a decidir quién sale (perdió, o en empate quién llevaba más tiempo jugando).
@@ -104,6 +110,17 @@ export default async function GameDayDetailPage({
           {gameDay.start_time && ` · ${gameDay.start_time.slice(0, 5)} - ${gameDay.end_time?.slice(0, 5) ?? ""}`}
         </p>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Editar jornada</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <EditEntityForm action={updateWithId} deleteAction={deleteWithId}>
+            <GameDayFormFields key={JSON.stringify(gameDay)} gameDay={gameDay} />
+          </EditEntityForm>
+        </CardContent>
+      </Card>
 
       {teams.length > 0 && (
         <Card>
