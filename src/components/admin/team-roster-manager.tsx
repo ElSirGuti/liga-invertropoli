@@ -121,7 +121,7 @@ export function TeamRosterManager({
 
       {availablePlayers.length > 0 && (
         <form action={handleAdd} className="flex flex-col gap-2 pt-2 sm:flex-row">
-          <Select name="player_id">
+          <Select name="player_id" items={availablePlayers.map((p) => ({ value: p.id, label: p.full_name }))}>
             <SelectTrigger className="w-full sm:w-48">
               <SelectValue placeholder="Jugador..." />
             </SelectTrigger>

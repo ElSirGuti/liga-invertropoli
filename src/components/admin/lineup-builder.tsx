@@ -110,7 +110,11 @@ export function LineupBuilder({
       </div>
 
       <div className="space-y-1.5">
-        <Select value={goalkeeperId} onValueChange={(v) => v && setGoalkeeperId(v)}>
+        <Select
+          value={goalkeeperId}
+          onValueChange={(v) => v && setGoalkeeperId(v)}
+          items={starters.map((p) => ({ value: p.id, label: p.full_name }))}
+        >
           <SelectTrigger>
             <SelectValue placeholder="¿Quién arranca de arquero?" />
           </SelectTrigger>

@@ -42,6 +42,7 @@ export default async function AdminMatchDetailPage({
 
   const homeParticipants = participants.filter((p) => p.team_id === match.home_team!.id);
   const awayParticipants = participants.filter((p) => p.team_id === match.away_team!.id);
+  const takenPlayerIds = participants.map((p) => p.player_id);
 
   const playersByTeam: Record<string, { id: string; full_name: string }[]> = {
     [match.home_team.id]: participants
@@ -89,6 +90,7 @@ export default async function AdminMatchDetailPage({
               team={match.home_team}
               participants={homeParticipants}
               allPlayers={allPlayers ?? []}
+              takenPlayerIds={takenPlayerIds}
             />
           </CardContent>
         </Card>
@@ -111,6 +113,7 @@ export default async function AdminMatchDetailPage({
               team={match.away_team}
               participants={awayParticipants}
               allPlayers={allPlayers ?? []}
+              takenPlayerIds={takenPlayerIds}
             />
           </CardContent>
         </Card>

@@ -3,7 +3,12 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { addParticipant, removeParticipant, setMatchCaptain } from "@/lib/actions/match-participants";
+import {
+  addParticipant,
+  removeParticipant,
+  setMatchCaptain,
+  setMatchGoalkeeper,
+} from "@/lib/actions/match-participants";
 import { substitutePlayer } from "@/lib/actions/match-participants";
 import { callAction } from "@/lib/call-action";
 import { Button } from "@/components/ui/button";
@@ -35,16 +40,22 @@ export function MatchParticipantsPanel({
   team,
   participants,
   allPlayers,
+  takenPlayerIds,
 }: {
   matchId: string;
   team: { id: string; name: string };
   participants: Participant[];
   allPlayers: Player[];
+  takenPlayerIds: string[];
 }) {
   const [pending, startTransition] = useTransition();
   const router = useRouter();
 
   const active = participants.filter((p) => p.exited_minute == null);
+  const thisTeamIds = new Set(participants.map((p) => p.player_id));
+  const otherTeamIds = new Set(takenPlayerIds.filter((id) => !thisTeamIds.has(id)));
+  const addablePlayers = allPlayers.filter((p) => !thisTeamIds.has(p.id) && !otherTeamIds.has(p.id));
+  const enterablePlayers = allPlayers.filter((p) => !otherTeamIds.has(p.id));
 
   function handleAdd(formData: FormData) {
     formData.set("match_id", matchId);
@@ -74,6 +85,17 @@ export function MatchParticipantsPanel({
     startTransition(async () => {
       try {
         await setMatchCaptain(matchId, team.id, playerId);
+        router.refresh();
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Ocurrió un error.");
+      }
+    });
+  }
+
+  function handleSetGoalkeeper(playerId: string) {
+    startTransition(async () => {
+      try {
+        await setMatchGoalkeeper(matchId, team.id, playerId);
         router.refresh();
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Ocurrió un error.");
@@ -111,8 +133,8 @@ export function MatchParticipantsPanel({
                 </Badge>
               )}
               {p.is_goalkeeper && (
-                <Badge variant="secondary" className="ml-2">
-                  Arquero
+                <Badge variant="secondary" className="ml-2" title="Arquero">
+                  🧤
                 </Badge>
               )}
               {p.role === "substitute" && (
@@ -140,6 +162,15 @@ export function MatchParticipantsPanel({
                     Hacer capitán
                   </button>
                 )}
+                {!p.is_goalkeeper && (
+                  <button
+                    onClick={() => handleSetGoalkeeper(p.player_id)}
+                    disabled={pending}
+                    className="text-xs text-muted-foreground hover:text-foreground"
+                  >
+                    Hacer arquero
+                  </button>
+                )}
                 <button
                   onClick={() => handleRemove(p.id)}
                   disabled={pending}
@@ -158,18 +189,23 @@ export function MatchParticipantsPanel({
 
       <form action={handleAdd} className="space-y-2 rounded-md border p-3">
         <p className="text-xs font-medium text-muted-foreground">Agregar jugador a la alineación</p>
-        <Select name="player_id">
+        <Select name="player_id" items={addablePlayers.map((p) => ({ value: p.id, label: p.full_name }))}>
           <SelectTrigger>
             <SelectValue placeholder="Jugador" />
           </SelectTrigger>
           <SelectContent>
-            {allPlayers.map((p) => (
+            {addablePlayers.map((p) => (
               <SelectItem key={p.id} value={p.id}>
                 {p.full_name}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
+        {addablePlayers.length < allPlayers.length && (
+          <p className="text-xs text-muted-foreground">
+            No aparecen jugadores que ya participan en este partido con el otro equipo.
+          </p>
+        )}
         <Select
           name="role"
           defaultValue="starter"
@@ -198,7 +234,10 @@ export function MatchParticipantsPanel({
       {active.length > 0 && (
         <form action={handleSubstitute} className="space-y-2 rounded-md border p-3">
           <p className="text-xs font-medium text-muted-foreground">Registrar sustitución</p>
-          <Select name="player_out_id">
+          <Select
+            name="player_out_id"
+            items={active.map((p) => ({ value: p.player_id, label: p.player?.full_name ?? "" }))}
+          >
             <SelectTrigger>
               <SelectValue placeholder="Sale" />
             </SelectTrigger>
@@ -210,12 +249,15 @@ export function MatchParticipantsPanel({
               ))}
             </SelectContent>
           </Select>
-          <Select name="player_in_id">
+          <Select
+            name="player_in_id"
+            items={enterablePlayers.map((p) => ({ value: p.id, label: p.full_name }))}
+          >
             <SelectTrigger>
               <SelectValue placeholder="Entra" />
             </SelectTrigger>
             <SelectContent>
-              {allPlayers.map((p) => (
+              {enterablePlayers.map((p) => (
                 <SelectItem key={p.id} value={p.id}>
                   {p.full_name}
                 </SelectItem>

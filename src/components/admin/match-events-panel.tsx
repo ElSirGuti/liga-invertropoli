@@ -157,26 +157,38 @@ export function MatchEventsPanel({
           </SelectContent>
         </Select>
 
-        <Select name="player_id">
-          <SelectTrigger>
-            <SelectValue
-              placeholder={type === "own_goal" ? "Autor del autogol (del equipo rival)" : "Jugador"}
-            />
-          </SelectTrigger>
-          <SelectContent>
-            {(type === "own_goal" ? (teamId === homeTeam.id ? playersByTeam[awayTeam.id] : playersByTeam[homeTeam.id]) ?? [] : players).map(
-              (p) => (
-                <SelectItem key={p.id} value={p.id}>
-                  {p.full_name}
-                </SelectItem>
-              )
-            )}
-          </SelectContent>
-        </Select>
+        {(() => {
+          const eventPlayers =
+            type === "own_goal"
+              ? (teamId === homeTeam.id ? playersByTeam[awayTeam.id] : playersByTeam[homeTeam.id]) ?? []
+              : players;
+          return (
+            <Select
+              name="player_id"
+              items={eventPlayers.map((p) => ({ value: p.id, label: p.full_name }))}
+            >
+              <SelectTrigger>
+                <SelectValue
+                  placeholder={type === "own_goal" ? "Autor del autogol (del equipo rival)" : "Jugador"}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {eventPlayers.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {p.full_name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          );
+        })()}
 
         {type === "goal" && (
           <>
-            <Select name="assist_player_id">
+            <Select
+              name="assist_player_id"
+              items={players.map((p) => ({ value: p.id, label: p.full_name }))}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Asistencia (opcional)" />
               </SelectTrigger>

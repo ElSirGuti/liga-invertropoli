@@ -112,6 +112,30 @@ export async function setMatchCaptain(matchId: string, teamId: string, playerId:
   revalidatePath(`/admin/partidos/${matchId}`);
 }
 
+// Arquero de ESTE partido: a lo sumo uno activo (no salido) por equipo, garantizado por el
+// índice único parcial one_active_goalkeeper_per_team_match — por eso hay que destituir al
+// anterior antes de designar al nuevo, igual que con el capitán.
+export async function setMatchGoalkeeper(matchId: string, teamId: string, playerId: string) {
+  const supabase = await createClient();
+
+  const { error: clearError } = await supabase
+    .from("match_participants")
+    .update({ is_goalkeeper: false })
+    .eq("match_id", matchId)
+    .eq("team_id", teamId)
+    .eq("is_goalkeeper", true);
+  if (clearError) throw dbError(clearError);
+
+  const { error } = await supabase
+    .from("match_participants")
+    .update({ is_goalkeeper: true })
+    .eq("match_id", matchId)
+    .eq("player_id", playerId);
+  if (error) throw dbError(error);
+
+  revalidatePath(`/admin/partidos/${matchId}`);
+}
+
 export async function removeParticipant(participantId: string, matchId: string) {
   const supabase = await createClient();
   const { error } = await supabase.from("match_participants").delete().eq("id", participantId);

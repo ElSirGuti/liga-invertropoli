@@ -70,7 +70,7 @@ export function SeasonTeamsManager({
 
       {availableTeams.length > 0 && (
         <form action={handleAdd} className="flex flex-col gap-2 sm:flex-row">
-          <Select name="team_id">
+          <Select name="team_id" items={availableTeams.map((t) => ({ value: t.id, label: t.name }))}>
             <SelectTrigger className="w-full sm:w-56">
               <SelectValue placeholder="Agregar equipo..." />
             </SelectTrigger>
