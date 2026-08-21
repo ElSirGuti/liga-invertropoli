@@ -20,7 +20,7 @@ export function CreateEntityDialog({
 }: {
   triggerLabel: string;
   title: string;
-  action: (formData: FormData) => Promise<void>;
+  action: (formData: FormData) => Promise<unknown>;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);

@@ -10,17 +10,12 @@ export default async function AdminGameDaysPage() {
   const season = await getActiveSeason();
   const gameDays = season ? await listGameDays(season.id) : [];
 
-  async function handleCreate(formData: FormData) {
-    "use server";
-    await createGameDay(formData);
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="font-heading text-3xl font-bold tracking-tight">Jornadas</h1>
         {season && (
-          <CreateEntityDialog triggerLabel="Nueva jornada" title="Crear jornada" action={handleCreate}>
+          <CreateEntityDialog triggerLabel="Nueva jornada" title="Crear jornada" action={createGameDay}>
             <GameDayFormFields seasonId={season.id} />
           </CreateEntityDialog>
         )}
